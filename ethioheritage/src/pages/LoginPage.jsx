@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Compass, Mail, Lock, LogIn, AlertCircle, Sparkles, UserCheck } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Compass, Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -8,7 +8,6 @@ export default function LoginPage() {
   const { login } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,19 +28,13 @@ export default function LoginPage() {
       else navigate('/dashboard/user');
     } catch (err) {
       if (!err.response) {
-        setError('Cannot connect to backend server. Please make sure the backend is running on port 5000 (cd server && npm run dev).');
+        setError('Cannot connect to backend server. Please make sure the backend is running.');
       } else {
         setError(err.response?.data?.message || 'Login failed. Please verify credentials.');
       }
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemoAccount = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError('');
   };
 
   return (
@@ -79,7 +72,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@heritage360.et or 'admin'"
+                placeholder="Enter your email or username"
                 style={{ width: '100%', background: 'transparent', border: 'none', outline: 'none', color: '#fff', fontSize: '0.9rem' }}
               />
             </div>
@@ -112,48 +105,6 @@ export default function LoginPage() {
             <span>{loading ? 'Authenticating...' : t('login')}</span>
           </button>
         </form>
-
-        {/* 1-Click Demo Accounts Quick-Fill for smooth testing */}
-        <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-subtle)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', color: 'var(--gold-primary)', fontWeight: 700, marginBottom: '0.75rem', textTransform: 'uppercase' }}>
-            <Sparkles size={14} /> Quick Demo Login (Instant Fill)
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount('admin@heritage360.et', 'Admin@123')}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.78rem', justifyContent: 'flex-start' }}
-            >
-              👑 Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount('historian@heritage360.et', 'Historian@123')}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.78rem', justifyContent: 'flex-start' }}
-            >
-              📜 Historian
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount('institution@heritage360.et', 'Institution@123')}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.78rem', justifyContent: 'flex-start' }}
-            >
-              🏛️ Institution
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount('user@heritage360.et', 'User@123')}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.78rem', justifyContent: 'flex-start' }}
-            >
-              👤 Member
-            </button>
-          </div>
-        </div>
 
         <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
           Don’t have an account yet?{' '}
