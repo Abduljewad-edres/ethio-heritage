@@ -1,0 +1,13 @@
+{
+  "name": "ethio-heritage-workspace",
+  "version": "1.0.0",
+  "description": "Heritage360 – Ethiopian Cultural Heritage Explorer Root Workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix ethioheritage run dev",
+    "dev:frontend": "npm --prefix ethioheritage run dev",
+    "dev:server": "npm --prefix server run dev",
+    "seed": "npm --prefix server run seed"
+  }
+}
+
