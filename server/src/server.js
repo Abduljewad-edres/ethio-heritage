@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { connectDB } from './config/db.js';
@@ -47,20 +48,39 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 // Serve uploaded files
-const uploadsPath = path.resolve('uploads');
+const uploadsPath = path.resolve(__dirname, '..', process.env.UPLOAD_DIR || 'uploads');
+if (!fs.existsSync(uploadsPath)) {
+  fs.mkdirSync(uploadsPath, { recursive: true });
+}
 app.use('/uploads', express.static(uploadsPath));
 
 // API base router
 app.use('/api/v1', apiRoutes);
 
-// Root route
-app.get('/', (req, res) => {
-  res.json({
-    message: 'Welcome to Heritage360 API – Ethiopian Cultural Heritage Explorer',
-    version: '1.0.0',
-    documentation: '/api/v1/health',
+// Serve built React frontend when available (single-service production deployment on Render)
+const frontendDistPath = path.resolve(__dirname, '../../ethioheritage/dist');
+const frontendIndexPath = path.join(frontendDistPath, 'index.html');
+
+if (fs.existsSync(frontendIndexPath)) {
+  app.use(express.static(frontendDistPath));
+
+  // SPA fallback for React Router client-side routes
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    return res.sendFile(frontendIndexPath);
   });
-});
+} else {
+  // Root route when running API-only without a built frontend bundle
+  app.get('/', (req, res) => {
+    res.json({
+      message: 'Welcome to Heritage360 API – Ethiopian Cultural Heritage Explorer',
+      version: '1.0.0',
+      documentation: '/api/v1/health',
+    });
+  });
+}
 
 // 404 handler
 app.use((req, res) => {

@@ -1,0 +1,12 @@
+node_modules/
+ethioheritage/node_modules/
+server/node_modules/
+ethioheritage/dist/
+ethioheritage/dist-ssr/
+*.log
+npm-debug.log*
+.DS_Store
+server/uploads/*
+uploads/*
+!.gitkeep
+
