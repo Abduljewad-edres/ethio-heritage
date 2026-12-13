@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Compass,
@@ -27,6 +27,11 @@ export default function Navbar() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setUserDropdownOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
@@ -60,18 +65,18 @@ export default function Navbar() {
       {/* Top micro banner */}
       <div style={{ background: 'linear-gradient(90deg, #047857 0%, #f59e0b 50%, #b91c1c 100%)', height: '3px' }} />
 
-      <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '72px' }}>
+      <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '72px', gap: '0.5rem' }}>
         {/* Brand Logo */}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'linear-gradient(135deg, #f59e0b, #b45309)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 15px rgba(245, 158, 11, 0.4)' }}>
-            <Compass size={24} color="#111827" />
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+          <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'linear-gradient(135deg, #f59e0b, #b45309)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 15px rgba(245, 158, 11, 0.4)', flexShrink: 0 }}>
+            <Compass size={22} color="#111827" />
           </div>
-          <div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 'clamp(1.05rem, 2.5vw, 1.35rem)', fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.25rem', whiteSpace: 'nowrap' }}>
               <span style={{ color: '#fff' }}>HERITAGE</span>
               <span style={{ color: 'var(--gold-primary)' }}>360</span>
             </div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <div className="navbar-brand-sub" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
               Ethiopian Cultural Explorer
             </div>
           </div>
@@ -149,9 +154,9 @@ export default function Navbar() {
         </nav>
 
         {/* Right Action Tools: Language Switcher, Bookmarks, User / Auth */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-          {/* Trilingual Language Switcher */}
-          <div style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-card)', padding: '0.2rem', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
+          {/* Trilingual Language Switcher (Hidden on very small screens; moved inside drawer) */}
+          <div className="navbar-lang-desktop" style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-card)', padding: '0.2rem', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)' }}>
             <Languages size={15} style={{ margin: '0 0.4rem', color: 'var(--gold-primary)' }} />
             {[
               { code: 'en', label: 'EN' },
@@ -219,7 +224,7 @@ export default function Navbar() {
 
           {/* Auth State & Dropdown */}
           {isAuthenticated ? (
-            <div style={{ position: 'relative' }}>
+            <div className="navbar-auth-desktop" style={{ position: 'relative' }}>
               <button
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                 style={{
@@ -321,7 +326,7 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div className="navbar-auth-desktop" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Link to="/login" className="btn btn-secondary btn-sm">
                 {t('login')}
               </Link>
@@ -334,6 +339,7 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle navigation menu"
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.4rem', color: 'var(--text-main)' }}
             className="mobile-toggle"
           >
@@ -342,9 +348,49 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile / Tablet Menu Drawer */}
       {mobileMenuOpen && (
-        <div style={{ background: 'var(--bg-surface)', borderTop: '1px solid var(--border-subtle)', padding: '1rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div
+          style={{
+            background: 'var(--bg-surface)',
+            borderTop: '1px solid var(--border-subtle)',
+            padding: '1rem 1.25rem 1.5rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.75rem',
+            maxHeight: 'calc(100vh - 76px)',
+            overflowY: 'auto',
+          }}
+        >
+          {/* Mobile Language Switcher */}
+          <div className="navbar-mobile-section" style={{ display: 'none', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border-subtle)' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Languages size={15} color="var(--gold-primary)" /> Language
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-card)', padding: '0.2rem', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)' }}>
+              {[
+                { code: 'en', label: 'EN' },
+                { code: 'om', label: 'OM' },
+                { code: 'am', label: 'አማ' },
+              ].map((lang) => (
+                <button
+                  key={lang.code}
+                  onClick={() => changeLanguage(lang.code)}
+                  style={{
+                    padding: '0.25rem 0.65rem',
+                    borderRadius: 'var(--radius-full)',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    color: language === lang.code ? '#111827' : 'var(--text-muted)',
+                    background: language === lang.code ? 'var(--gold-primary)' : 'transparent',
+                  }}
+                >
+                  {lang.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {navLinks.map((link) => (
             <Link
               key={link.to}
@@ -353,9 +399,9 @@ export default function Navbar() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.5rem',
+                gap: '0.6rem',
                 fontSize: '0.95rem',
-                padding: '0.4rem 0',
+                padding: '0.45rem 0.25rem',
                 color: location.pathname === link.to ? 'var(--gold-primary)' : 'var(--text-main)',
               }}
             >
@@ -363,6 +409,45 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+
+          {/* Mobile Auth Section */}
+          <div className="navbar-mobile-section" style={{ display: 'none', flexDirection: 'column', gap: '0.65rem', paddingTop: '0.85rem', borderTop: '1px solid var(--border-subtle)' }}>
+            {isAuthenticated ? (
+              <>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                  Signed in as <strong style={{ color: '#fff' }}>{user?.fullName}</strong> ({user?.role})
+                </div>
+                <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+                  <Link
+                    to={getDashboardPath()}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="btn btn-primary btn-sm"
+                    style={{ flex: 1 }}
+                  >
+                    <Shield size={16} />
+                    {isAdmin ? t('adminDashboard') : isHistorian ? t('historianDashboard') : isInstitution ? t('institutionDashboard') : t('userDashboard')}
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="btn btn-secondary btn-sm"
+                    style={{ color: '#f87171' }}
+                  >
+                    <LogOut size={16} />
+                    {t('logout')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="btn btn-secondary btn-sm">
+                  {t('login')}
+                </Link>
+                <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="btn btn-primary btn-sm">
+                  {t('register')}
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

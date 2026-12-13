@@ -44,7 +44,7 @@ export default function StoriesPage() {
         <div className="badge badge-gold" style={{ marginBottom: '0.5rem' }}>
           Living Oral Archive (FR-08)
         </div>
-        <h1 className="font-display" style={{ fontSize: '2.4rem', fontWeight: 800, color: '#fff', marginBottom: '0.75rem' }}>
+        <h1 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.4rem)', fontWeight: 800, color: '#fff', marginBottom: '0.75rem' }}>
           {t('stories')}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.98rem', lineHeight: 1.6 }}>
@@ -62,7 +62,7 @@ export default function StoriesPage() {
           <h3 style={{ fontSize: '1.25rem', fontWeight: 700 }}>No oral histories published yet</h3>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 1fr) minmax(0, 2fr)', gap: '2rem' }}>
+        <div className="grid-aside-left">
           {/* Story Selection List */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -105,7 +105,7 @@ export default function StoriesPage() {
 
           {/* Active Story Reader & Player */}
           {activeStory && (
-            <div className="card-glass" style={{ padding: '2.5rem', display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+            <div className="card-glass responsive-card-pad" style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
               {/* Header with Language Tabs */}
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '1.25rem', gap: '1rem' }}>
                 <div>

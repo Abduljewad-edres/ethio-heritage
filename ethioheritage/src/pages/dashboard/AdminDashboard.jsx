@@ -721,8 +721,8 @@ export default function AdminDashboard() {
               const title = payload.title?.en || 'Untitled Heritage Record';
 
               return (
-                <div key={c._id} className="card-glass" style={{ padding: '1.75rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1.5rem' }}>
-                  <div style={{ flex: 1, minWidth: '300px' }}>
+                <div key={c._id} className="card-glass" style={{ padding: 'clamp(1.15rem, 3vw, 1.75rem)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1.25rem' }}>
+                  <div style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.5rem' }}>
                       <span className={`badge ${c.submissionStatus === 'approved' ? 'badge-green' : 'badge-gold'}`}>
                         {c.submissionStatus.toUpperCase()}
@@ -803,7 +803,7 @@ export default function AdminDashboard() {
               </button>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+            <div className="grid-auto-fit-cards">
               {virtualTours.map((tour) => {
                 const tourId = tour._id || tour.id;
                 const title = typeof tour.title === 'object' ? tour.title.en : tour.title;
@@ -926,8 +926,8 @@ export default function AdminDashboard() {
             </div>
           ) : (
             historianApps.map((app) => (
-              <div key={app._id} className="card-glass" style={{ padding: '1.75rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1.5rem' }}>
-                <div style={{ flex: 1, minWidth: '300px' }}>
+              <div key={app._id} className="card-glass" style={{ padding: 'clamp(1.15rem, 3vw, 1.75rem)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1.25rem' }}>
+                <div style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
                     <span className={`badge ${app.applicationStatus === 'approved' ? 'badge-green' : app.applicationStatus === 'rejected' ? 'badge-red' : 'badge-gold'}`}>
                       {(app.applicationStatus || 'pending').toUpperCase()}
@@ -989,7 +989,7 @@ export default function AdminDashboard() {
             Registered Users Directory ({usersList.length})
           </h3>
 
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
+          <table style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
                 <th style={{ padding: '0.75rem 0.5rem' }}>User</th>
@@ -1065,8 +1065,8 @@ export default function AdminDashboard() {
             </div>
           ) : (
             reports.map((r) => (
-              <div key={r._id} className="card-glass" style={{ padding: '1.5rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1rem' }}>
-                <div style={{ flex: 1, minWidth: '280px' }}>
+              <div key={r._id} className="card-glass" style={{ padding: 'clamp(1.15rem, 3vw, 1.5rem)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1rem' }}>
+                <div style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
                     <span className={`badge ${r.reportStatus === 'resolved' ? 'badge-green' : 'badge-red'}`}>
                       {r.reportStatus.toUpperCase()}
@@ -1112,7 +1112,7 @@ export default function AdminDashboard() {
             System Activity & Archival Audit Trail (FR-21)
           </h3>
 
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+          <table style={{ width: '100%', minWidth: '580px', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
                 <th style={{ padding: '0.65rem 0.5rem' }}>Action</th>
@@ -1262,13 +1262,12 @@ export default function AdminDashboard() {
           onClick={() => setShowTourModal(false)}
         >
           <div
-            className="card-glass"
+            className="card-glass responsive-card-pad"
             style={{
               width: '100%',
               maxWidth: '780px',
               maxHeight: '90vh',
               overflowY: 'auto',
-              padding: '2.25rem',
               background: 'var(--bg-surface)',
               border: '1px solid var(--border-gold)',
               borderRadius: 'var(--radius-lg)',
@@ -1508,7 +1507,7 @@ export default function AdminDashboard() {
                           </button>
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '80px 80px 1fr', gap: '0.5rem' }}>
+                        <div className="grid-hotspot">
                           <div>
                             <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)' }}>X (%)</label>
                             <input

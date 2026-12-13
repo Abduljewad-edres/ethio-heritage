@@ -122,6 +122,25 @@ export default function PanoramaViewer({ sites = PANORAMA_SITES, initialSiteId =
     isDragging.current = false;
   };
 
+  const handleTouchStart = (e) => {
+    if (e.touches.length === 1) {
+      isDragging.current = true;
+      startX.current = e.touches[0].clientX;
+      setIsRotating(false);
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (!isDragging.current || e.touches.length !== 1) return;
+    const delta = e.touches[0].clientX - startX.current;
+    startX.current = e.touches[0].clientX;
+    setPanX((prev) => (prev - delta * 0.2 + 100) % 100);
+  };
+
+  const handleTouchEnd = () => {
+    isDragging.current = false;
+  };
+
   const toggleFullscreen = () => {
     if (!containerRef.current) return;
     if (!document.fullscreenElement) {
@@ -199,16 +218,20 @@ export default function PanoramaViewer({ sites = PANORAMA_SITES, initialSiteId =
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
         style={{
           position: 'relative',
           width: '100%',
-          height: isFullscreen ? '100vh' : '520px',
+          height: isFullscreen ? '100vh' : 'clamp(300px, 60vw, 520px)',
           borderRadius: isFullscreen ? '0' : 'var(--radius-lg)',
           overflow: 'hidden',
           cursor: isDragging.current ? 'grabbing' : 'grab',
           border: '1px solid var(--border-gold)',
           boxShadow: 'var(--shadow-card)',
           userSelect: 'none',
+          touchAction: 'pan-y',
           background: '#090b10',
         }}
       >
@@ -281,7 +304,7 @@ export default function PanoramaViewer({ sites = PANORAMA_SITES, initialSiteId =
                     bottom: '38px',
                     left: '50%',
                     transform: 'translateX(-50%)',
-                    width: '260px',
+                    width: 'min(260px, 76vw)',
                     padding: '0.9rem',
                     zIndex: 20,
                     background: 'rgba(20, 24, 34, 0.96)',

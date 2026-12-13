@@ -32,7 +32,7 @@ export default function InteractiveMapPage() {
         <div className="badge badge-gold" style={{ marginBottom: '0.5rem' }}>
           Cartographic Heritage Discovery (FR-11)
         </div>
-        <h1 className="font-display" style={{ fontSize: '2.4rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
+        <h1 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.4rem)', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
           {t('interactiveMap')}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1rem', maxWidth: '750px' }}>
@@ -45,7 +45,7 @@ export default function InteractiveMapPage() {
           {t('loading')}
         </div>
       ) : (
-        <HeritageMap records={records} height="720px" />
+        <HeritageMap records={records} height="clamp(380px, 68vh, 720px)" />
       )}
     </div>
   );

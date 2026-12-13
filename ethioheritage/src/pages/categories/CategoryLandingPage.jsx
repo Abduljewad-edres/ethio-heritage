@@ -185,7 +185,7 @@ export default function CategoryLandingPage() {
             </Link>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.75rem' }}>
+          <div className="grid-auto-cards">
             {records.map((record) => (
               <HeritageCard key={record._id || record.id} record={record} />
             ))}

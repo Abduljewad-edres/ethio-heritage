@@ -351,7 +351,7 @@ export default function HistorianDashboard() {
                       gap: '1rem',
                     }}
                   >
-                    <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-start', flex: 1, minWidth: '280px' }}>
+                    <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-start', flex: 1, minWidth: 'min(100%, 260px)' }}>
                       {c.submittedContent?.thumbnailUrl && (
                         <img
                           src={c.submittedContent.thumbnailUrl}
@@ -405,7 +405,7 @@ export default function HistorianDashboard() {
         </div>
       ) : (
         /* Create New Record Form */
-        <div className="card-glass" style={{ maxWidth: '880px', margin: '0 auto', padding: '2.5rem' }}>
+        <div className="card-glass responsive-card-pad" style={{ maxWidth: '880px', margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div>
               <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#fff', marginBottom: '0.35rem' }}>
@@ -615,7 +615,7 @@ export default function HistorianDashboard() {
                       )}
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                    <div className="grid-2" style={{ gap: '0.75rem' }}>
                       <div>
                         <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
                           Photo Image URL
@@ -673,7 +673,7 @@ export default function HistorianDashboard() {
               </div>
 
               {/* Optional Virtual Tour & Audio */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1.25rem' }}>
+              <div className="grid-2" style={{ marginTop: '1.25rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.4rem' }}>
                     360° Panorama URL (optional)
@@ -858,7 +858,7 @@ export default function HistorianDashboard() {
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '0.35rem' }}>
                     Coordinates (Lat, Long)
                   </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                  <div className="grid-2" style={{ gap: '0.5rem' }}>
                     <input
                       type="number"
                       step="0.0001"
@@ -940,7 +940,7 @@ export default function HistorianDashboard() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="grid-2">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '0.35rem' }}>
                     Conservation Condition

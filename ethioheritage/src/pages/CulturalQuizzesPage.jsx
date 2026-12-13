@@ -91,7 +91,7 @@ export default function CulturalQuizzesPage() {
         <div className="badge badge-gold" style={{ marginBottom: '0.5rem' }}>
           Educational Knowledge & Trivia (FR-17)
         </div>
-        <h1 className="font-display" style={{ fontSize: '2.4rem', fontWeight: 800, color: '#fff', marginBottom: '0.75rem' }}>
+        <h1 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.4rem)', fontWeight: 800, color: '#fff', marginBottom: '0.75rem' }}>
           {t('quizTitle')}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: 1.6 }}>
@@ -105,7 +105,7 @@ export default function CulturalQuizzesPage() {
         </div>
       ) : activeQuiz ? (
         /* Quiz Active Runner / Results */
-        <div className="card-glass" style={{ maxWidth: '780px', margin: '0 auto', padding: '2.5rem' }}>
+        <div className="card-glass responsive-card-pad" style={{ maxWidth: '780px', margin: '0 auto' }}>
           {result ? (
             /* Results Screen */
             <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.5rem' }}>
@@ -244,7 +244,7 @@ export default function CulturalQuizzesPage() {
               </div>
 
               {/* Action Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <button type="button" onClick={resetQuiz} className="btn btn-secondary btn-sm">
                   Cancel Quiz
                 </button>
@@ -268,7 +268,7 @@ export default function CulturalQuizzesPage() {
         </div>
       ) : (
         /* Quiz Catalog Grid */
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.75rem' }}>
+        <div className="grid-auto-fit-cards">
           {quizzes.map((q) => {
             const title = localize(q.title, 'Cultural Quiz');
             const desc = localize(q.description, '');

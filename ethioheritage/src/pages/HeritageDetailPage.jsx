@@ -225,17 +225,7 @@ export default function HeritageDetailPage() {
       </div>
 
       {/* Hero Visual Header Banner */}
-      <div
-        style={{
-          position: 'relative',
-          height: '420px',
-          borderRadius: 'var(--radius-lg)',
-          overflow: 'hidden',
-          marginBottom: '2.5rem',
-          boxShadow: 'var(--shadow-card)',
-          border: '1px solid var(--border-subtle)',
-        }}
-      >
+      <div className="detail-hero-banner">
         <img
           src={record.thumbnailUrl || photos[0]?.url}
           alt={title}
@@ -245,7 +235,7 @@ export default function HeritageDetailPage() {
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(13, 15, 20, 0.95) 0%, rgba(13, 15, 20, 0.3) 60%, transparent 100%)' }} />
 
         {/* Action Buttons Floating on Image Top */}
-        <div style={{ position: 'absolute', top: '16px', right: '16px', display: 'flex', gap: '0.65rem', zIndex: 10 }}>
+        <div className="detail-hero-actions" style={{ position: 'absolute', top: '16px', right: '16px', display: 'flex', gap: '0.65rem', zIndex: 10 }}>
           <button
             onClick={() => toggleBookmark(record)}
             className="btn btn-secondary btn-sm"
@@ -275,7 +265,7 @@ export default function HeritageDetailPage() {
         </div>
 
         {/* Floating Title & Metadata on Image Bottom */}
-        <div style={{ position: 'absolute', bottom: '24px', left: '24px', right: '24px', zIndex: 10 }}>
+        <div className="detail-hero-title-wrap" style={{ position: 'absolute', bottom: '24px', left: '24px', right: '24px', zIndex: 10 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
             <span className="badge badge-gold">{categoryName}</span>
             <span className="badge badge-green">
@@ -299,8 +289,8 @@ export default function HeritageDetailPage() {
         </div>
       </div>
 
-      {/* Main Content Layout (2 Columns) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(320px, 1fr)', gap: '2.5rem' }}>
+      {/* Main Content Layout (2 Columns on Desktop, 1 Column on Tablet/Mobile) */}
+      <div className="grid-aside-right">
         {/* Left Column: Descriptions, Multi-Photo Gallery, 360 Tour, Architecture, History */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
           {/* Summary Callout */}
@@ -322,9 +312,8 @@ export default function HeritageDetailPage() {
 
           {/* DEDICATED MULTI-PHOTO GALLERY & ARCHIVAL CAROUSEL (User Requested) */}
           <div
-            className="card-glass"
+            className="card-glass responsive-card-pad"
             style={{
-              padding: '1.75rem',
               borderRadius: 'var(--radius-lg)',
               border: '1px solid var(--border-gold)',
               background: 'linear-gradient(180deg, rgba(20, 24, 34, 0.9) 0%, rgba(13, 15, 20, 0.95) 100%)',
@@ -357,18 +346,7 @@ export default function HeritageDetailPage() {
             </div>
 
             {/* Main Interactive Active Photo Display */}
-            <div
-              style={{
-                position: 'relative',
-                width: '100%',
-                height: '440px',
-                borderRadius: 'var(--radius-md)',
-                overflow: 'hidden',
-                background: '#090b10',
-                border: '1px solid var(--border-subtle)',
-                boxShadow: '0 8px 30px rgba(0, 0, 0, 0.5)',
-              }}
-            >
+            <div className="detail-gallery-stage">
               <img
                 src={activePhoto.url}
                 alt={activePhoto.caption || title}
@@ -932,46 +910,16 @@ export default function HeritageDetailPage() {
               <>
                 <button
                   onClick={handlePrevPhoto}
-                  style={{
-                    position: 'absolute',
-                    left: '-60px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '50%',
-                    background: 'rgba(255, 255, 255, 0.15)',
-                    backdropFilter: 'blur(6px)',
-                    border: 'none',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
+                  className="lightbox-nav-btn lightbox-nav-prev"
+                  aria-label="Previous photo"
                 >
                   <ChevronLeft size={28} />
                 </button>
 
                 <button
                   onClick={handleNextPhoto}
-                  style={{
-                    position: 'absolute',
-                    right: '-60px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '50%',
-                    background: 'rgba(255, 255, 255, 0.15)',
-                    backdropFilter: 'blur(6px)',
-                    border: 'none',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
+                  className="lightbox-nav-btn lightbox-nav-next"
+                  aria-label="Next photo"
                 >
                   <ChevronRight size={28} />
                 </button>

@@ -94,7 +94,7 @@ export default function AboutPage() {
         <div className="badge badge-gold" style={{ marginBottom: '0.6rem' }}>
           Digital Cultural Heritage Ecosystem
         </div>
-        <h1 className="font-display" style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
+        <h1 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
           About Heritage360
         </h1>
         <p style={{ color: 'var(--gold-primary)', fontSize: '1.1rem', fontStyle: 'italic', maxWidth: '680px', margin: '0 auto' }}>
@@ -103,7 +103,7 @@ export default function AboutPage() {
       </div>
 
       {/* Main Glass Card */}
-      <div className="card-glass" style={{ padding: '2.5rem', display: 'flex', flexDirection: 'column', gap: '2rem', fontSize: '1rem', color: '#d1d5db', lineHeight: 1.8 }}>
+      <div className="card-glass responsive-card-pad" style={{ display: 'flex', flexDirection: 'column', gap: '2rem', fontSize: '1rem', color: '#d1d5db', lineHeight: 1.8 }}>
         {/* Dynamic Sections */}
         {sections.map((section, idx) => (
           <div key={section.id || idx}>

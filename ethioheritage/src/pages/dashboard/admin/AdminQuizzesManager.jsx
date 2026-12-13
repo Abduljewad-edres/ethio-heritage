@@ -400,7 +400,7 @@ export default function AdminQuizzesManager() {
           </button>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.25rem' }}>
+        <div className="grid-auto-cards">
           {quizzes.map((quiz) => {
             const title = quiz.title?.en || (typeof quiz.title === 'string' ? quiz.title : 'Cultural Quiz');
             const desc = quiz.description?.en || (typeof quiz.description === 'string' ? quiz.description : '');
@@ -443,7 +443,7 @@ export default function AdminQuizzesManager() {
       {/* Add / Edit Quiz Modal */}
       {modalOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(5, 7, 12, 0.85)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-          <div className="card-glass" style={{ width: '100%', maxWidth: '880px', maxHeight: '92vh', overflowY: 'auto', padding: '2rem', background: '#0e121b', border: '1px solid var(--border-gold)', borderRadius: 'var(--radius-md)' }}>
+          <div className="card-glass responsive-card-pad" style={{ width: '100%', maxWidth: '880px', maxHeight: '92vh', overflowY: 'auto', background: '#0e121b', border: '1px solid var(--border-gold)', borderRadius: 'var(--radius-md)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <HelpCircle size={20} color="var(--gold-primary)" />
@@ -492,7 +492,7 @@ export default function AdminQuizzesManager() {
 
             <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               {/* Quiz Titles & Difficulty */}
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem' }}>
+              <div className="grid-2-1">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#e5e7eb', marginBottom: '0.35rem' }}>
                     Quiz Title (English) <span style={{ color: '#ef4444' }}>*</span>
@@ -523,7 +523,7 @@ export default function AdminQuizzesManager() {
               </div>
 
               {/* Multilingual Titles OM & AM */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="grid-2">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#e5e7eb', marginBottom: '0.35rem' }}>
                     Quiz Title (Afaan Oromoo)
@@ -633,7 +633,7 @@ export default function AdminQuizzesManager() {
                         <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#e5e7eb', marginBottom: '0.4rem' }}>
                           Options (Select the radio button for the CORRECT answer):
                         </label>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                        <div className="grid-2" style={{ gap: '0.75rem' }}>
                           {q.options.map((opt, optIdx) => (
                             <div
                               key={optIdx}

@@ -95,7 +95,7 @@ export default function VirtualToursPage() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.75rem' }}>
+        <div className="grid-auto-fit-cards">
           {tours.map((site) => {
             const siteId = site._id || site.id || site.slug;
             const isCurrentlyActive = (selectedTourId === siteId);

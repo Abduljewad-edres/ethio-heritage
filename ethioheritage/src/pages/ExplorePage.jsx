@@ -82,7 +82,7 @@ export default function ExplorePage() {
     <div className="container animate-fade-in" style={{ paddingTop: '2.5rem', paddingBottom: '5rem' }}>
       {/* Page Header */}
       <div style={{ marginBottom: '2.5rem' }}>
-        <h1 className="font-display" style={{ fontSize: '2.4rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
+        <h1 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.4rem)', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
           {t('explore')}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1rem', maxWidth: '700px' }}>
@@ -106,7 +106,7 @@ export default function ExplorePage() {
           <div
             style={{
               flex: 1,
-              minWidth: '280px',
+              minWidth: 'min(100%, 240px)',
               display: 'flex',
               alignItems: 'center',
               background: 'var(--bg-deep)',
@@ -278,14 +278,14 @@ export default function ExplorePage() {
           </button>
         </div>
       ) : viewMode === 'map' ? (
-        <HeritageMap records={records} height="650px" />
+        <HeritageMap records={records} height="clamp(380px, 65vh, 650px)" />
       ) : (
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
             <span>Found <strong>{records.length}</strong> published heritage records</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.75rem' }}>
+          <div className="grid-auto-cards">
             {records.map((record) => (
               <HeritageCard key={record._id || record.id} record={record} />
             ))}

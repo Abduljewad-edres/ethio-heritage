@@ -159,12 +159,12 @@ export default function HomePage() {
   });
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '6rem' }}>
+    <div className="animate-fade-in responsive-page-gap">
       {/* 1. HERO BANNER */}
       <section
         style={{
           position: 'relative',
-          minHeight: '88vh',
+          minHeight: 'clamp(520px, 84vh, 860px)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -174,7 +174,7 @@ export default function HomePage() {
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           textAlign: 'center',
-          padding: '5rem 1.5rem 4rem',
+          padding: 'clamp(3rem, 6vw, 5rem) 1rem clamp(2.5rem, 5vw, 4rem)',
           overflow: 'hidden',
         }}
       >
@@ -240,45 +240,35 @@ export default function HomePage() {
           </p>
 
           {/* Luxury Search Bar */}
-          <form
-            onSubmit={handleSearch}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              maxWidth: '680px',
-              margin: '0 auto 1.5rem',
-              background: 'rgba(20, 24, 34, 0.94)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid var(--border-gold)',
-              borderRadius: 'var(--radius-full)',
-              padding: '0.45rem 0.65rem 0.45rem 1.6rem',
-              boxShadow: '0 12px 35px rgba(0, 0, 0, 0.65), 0 0 25px rgba(245, 158, 11, 0.15)',
-              transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
-            }}
-          >
-            <Search size={22} color="var(--gold-primary)" style={{ flexShrink: 0, marginRight: '0.85rem' }} />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('searchPlaceholder')}
-              style={{
-                flex: 1,
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                color: '#fff',
-                fontSize: '1.02rem',
-              }}
-            />
+          <form onSubmit={handleSearch} className="hero-search-form">
+            <div className="hero-search-input-wrap">
+              <Search size={20} color="var(--gold-primary)" style={{ flexShrink: 0, marginRight: '0.7rem' }} />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t('searchPlaceholder')}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  width: '100%',
+                  background: 'transparent',
+                  border: 'none',
+                  outline: 'none',
+                  color: '#fff',
+                  fontSize: '0.98rem',
+                }}
+              />
+            </div>
             <button
               type="submit"
               className="btn btn-primary"
               style={{
                 borderRadius: 'var(--radius-full)',
-                padding: '0.75rem 1.65rem',
+                padding: '0.7rem 1.5rem',
                 fontSize: '0.92rem',
                 letterSpacing: '0.02em',
+                flexShrink: 0,
               }}
             >
               <span>{t('startExploring')}</span>
@@ -413,7 +403,7 @@ export default function HomePage() {
               <Sparkles size={13} />
               <span>Curated Collections</span>
             </div>
-            <h2 className="font-display text-gradient-gold" style={{ fontSize: '2.4rem', fontWeight: 800 }}>
+            <h2 className="font-display text-gradient-gold" style={{ fontSize: 'clamp(1.65rem, 3.8vw, 2.4rem)', fontWeight: 800 }}>
               {t('featuredHeritage')}
             </h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.98rem', maxWidth: '600px' }}>
@@ -481,13 +471,7 @@ export default function HomePage() {
             </button>
           </div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-              gap: '2rem',
-            }}
-          >
+          <div className="grid-auto-cards">
             {filteredFeatured.slice(0, 6).map((record) => (
               <HeritageCard key={record._id || record.id || record.slug} record={record} />
             ))}
@@ -506,7 +490,7 @@ export default function HomePage() {
           <div className="badge badge-green" style={{ marginBottom: '0.75rem' }}>
             Comprehensive Taxonomy
           </div>
-          <h2 className="font-display text-gradient-gold" style={{ fontSize: '2.4rem', fontWeight: 800 }}>
+          <h2 className="font-display text-gradient-gold" style={{ fontSize: 'clamp(1.65rem, 3.8vw, 2.4rem)', fontWeight: 800 }}>
             {t('exploreCategories')}
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: 1.6 }}>
@@ -514,13 +498,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-            gap: '1.75rem',
-          }}
-        >
+        <div className="grid-auto-fit-cards">
           {categories.map((cat) => {
             const meta = getCategoryMeta(cat.slug);
             const Icon = meta.icon;
@@ -618,7 +596,7 @@ export default function HomePage() {
       <section
         style={{
           background: 'radial-gradient(ellipse at center, rgba(20, 24, 34, 0.95) 0%, rgba(13, 15, 20, 1) 100%)',
-          padding: '6rem 0',
+          padding: 'clamp(3rem, 7vw, 6rem) 0',
           borderTop: '1px solid rgba(245, 158, 11, 0.2)',
           borderBottom: '1px solid rgba(245, 158, 11, 0.2)',
         }}
@@ -660,7 +638,7 @@ export default function HomePage() {
                   Interactive 360° VR Spatial Tour
                 </span>
               </div>
-              <h2 className="font-display text-gradient-gold" style={{ fontSize: '2.4rem', fontWeight: 800 }}>
+              <h2 className="font-display text-gradient-gold" style={{ fontSize: 'clamp(1.65rem, 3.8vw, 2.4rem)', fontWeight: 800 }}>
                 Monumental Landmark Virtual Tours
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.98rem', maxWidth: '680px' }}>
@@ -714,7 +692,7 @@ export default function HomePage() {
 
       {/* 6. ETHIOPIAN CULTURAL WISDOM & CALLIGRAPHY TRIBUTE */}
       <section className="container">
-        <div className="quote-card" style={{ padding: '3.5rem 2.5rem', textAlign: 'center' }}>
+        <div className="quote-card responsive-banner-pad" style={{ textAlign: 'center' }}>
           <Quote
             size={44}
             color="var(--gold-primary)"
@@ -763,14 +741,11 @@ export default function HomePage() {
       {/* 7. INTERACTIVE GEOGRAPHIC MAP TEASER */}
       <section className="container">
         <div
-          className="card-glass"
+          className="card-glass responsive-banner-pad grid-auto-fit-cards"
           style={{
-            padding: '3.5rem 2.5rem',
             background: 'linear-gradient(135deg, rgba(20, 24, 34, 0.97), rgba(13, 15, 20, 0.98))',
             border: '1px solid var(--border-gold)',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '3rem',
+            gap: 'clamp(1.5rem, 4vw, 3rem)',
             alignItems: 'center',
             position: 'relative',
             overflow: 'hidden',
@@ -781,7 +756,7 @@ export default function HomePage() {
               <MapPin size={13} />
               <span>Geographic Exploration (FR-11)</span>
             </div>
-            <h2 className="font-display text-gradient-gold" style={{ fontSize: '2.4rem', fontWeight: 800, marginBottom: '1.25rem' }}>
+            <h2 className="font-display text-gradient-gold" style={{ fontSize: 'clamp(1.65rem, 3.8vw, 2.4rem)', fontWeight: 800, marginBottom: '1.25rem' }}>
               {t('interactiveMapTeaserTitle')}
             </h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: 1.65, marginBottom: '1.75rem' }}>
@@ -816,7 +791,7 @@ export default function HomePage() {
           {/* Map Preview Frame with Animated Radar Pins */}
           <div
             style={{
-              height: '340px',
+              height: 'clamp(240px, 45vw, 340px)',
               borderRadius: 'var(--radius-lg)',
               overflow: 'hidden',
               border: '1px solid var(--border-gold)',
@@ -881,12 +856,11 @@ export default function HomePage() {
 
       {/* 8. DISCOVERY TOOLS: ORAL HISTORIES & CULTURAL QUIZZES */}
       <section className="container">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2.5rem' }}>
+        <div className="grid-auto-fit-cards" style={{ gap: '2rem' }}>
           {/* Oral History Box */}
           <div
-            className="card-glass"
+            className="card-glass responsive-card-pad"
             style={{
-              padding: '2.75rem',
               display: 'flex',
               flexDirection: 'column',
               gap: '1.2rem',
@@ -918,9 +892,8 @@ export default function HomePage() {
 
           {/* Cultural Quizzes Box */}
           <div
-            className="card-glass"
+            className="card-glass responsive-card-pad"
             style={{
-              padding: '2.75rem',
               display: 'flex',
               flexDirection: 'column',
               gap: '1.2rem',
@@ -955,9 +928,8 @@ export default function HomePage() {
       {/* 9. EXPERT & INSTITUTION CONTRIBUTOR BANNER */}
       <section className="container" style={{ paddingBottom: '3rem' }}>
         <div
-          className="card-glass"
+          className="card-glass responsive-banner-pad"
           style={{
-            padding: '3rem 2.5rem',
             background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(20, 24, 34, 0.95) 100%)',
             border: '1px solid var(--border-gold)',
             display: 'flex',

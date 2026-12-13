@@ -282,7 +282,7 @@ export default function AdminStoriesManager() {
           </button>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.25rem' }}>
+        <div className="grid-auto-cards">
           {stories.map((story) => {
             const title = story.title?.en || (typeof story.title === 'string' ? story.title : 'Oral History');
             const desc = story.storyText?.en || (typeof story.storyText === 'string' ? story.storyText : '');
@@ -341,7 +341,7 @@ export default function AdminStoriesManager() {
       {/* Add / Edit Modal */}
       {modalOpen && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(5, 7, 12, 0.85)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
-          <div className="card-glass" style={{ width: '100%', maxWidth: '820px', maxHeight: '92vh', overflowY: 'auto', padding: '2rem', background: '#0e121b', border: '1px solid var(--border-gold)', borderRadius: 'var(--radius-md)' }}>
+          <div className="card-glass responsive-card-pad" style={{ width: '100%', maxWidth: '820px', maxHeight: '92vh', overflowY: 'auto', background: '#0e121b', border: '1px solid var(--border-gold)', borderRadius: 'var(--radius-md)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <BookOpen size={20} color="var(--gold-primary)" />
@@ -475,7 +475,7 @@ export default function AdminStoriesManager() {
               </div>
 
               {/* Media URLs */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="grid-2">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#e5e7eb', marginBottom: '0.35rem' }}>
                     Audio Recording URL (MP3/WAV)
@@ -531,7 +531,7 @@ export default function AdminStoriesManager() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="grid-2">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#e5e7eb', marginBottom: '0.35rem' }}>
                     Story Transcript (Afaan Oromoo)

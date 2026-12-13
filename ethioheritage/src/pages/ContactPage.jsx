@@ -96,7 +96,7 @@ export default function ContactPage() {
         <div className="badge badge-gold" style={{ marginBottom: '0.6rem' }}>
           Connect with Heritage360
         </div>
-        <h1 className="font-display" style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
+        <h1 className="font-display" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
           Get in Touch with Our Curators
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1rem', maxWidth: '640px', margin: '0 auto' }}>
@@ -104,9 +104,9 @@ export default function ContactPage() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '2rem', alignItems: 'start' }}>
+      <div className="grid-contact">
         {/* Contact Info Sidebar */}
-        <div className="card-glass" style={{ padding: '2rem' }}>
+        <div className="card-glass responsive-card-pad">
           <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <ShieldCheck size={20} color="var(--gold-primary)" /> Official Headquarters
           </h3>
@@ -261,7 +261,7 @@ export default function ContactPage() {
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div className="grid-2">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.4rem', color: '#e5e7eb' }}>
                     Full Name <span style={{ color: '#ef4444' }}>*</span>

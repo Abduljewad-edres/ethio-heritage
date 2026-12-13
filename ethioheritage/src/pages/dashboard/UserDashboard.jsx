@@ -184,7 +184,7 @@ export default function UserDashboard() {
               </Link>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.75rem' }}>
+            <div className="grid-auto-cards">
               {bookmarks.map((rec) => (
                 <HeritageCard key={rec._id || rec.id} record={rec} />
               ))}
@@ -195,7 +195,7 @@ export default function UserDashboard() {
 
       {/* Tab 2: Profile Settings */}
       {activeTab === 'profile' && (
-        <div className="card-glass" style={{ maxWidth: '600px', padding: '2rem' }}>
+        <div className="card-glass responsive-card-pad" style={{ maxWidth: '600px' }}>
           <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1.5rem' }}>
             Account Profile & Language
           </h3>
