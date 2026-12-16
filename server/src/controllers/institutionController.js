@@ -133,6 +133,12 @@ export const verifyInstitution = async (req, res) => {
         rep.accountStatus = 'active';
         await rep.save();
       }
+    } else if (status === 'rejected') {
+      const rep = await User.findById(institution.representativeUserId);
+      if (rep) {
+        rep.accountStatus = 'rejected';
+        await rep.save();
+      }
     }
 
     await Notification.create({

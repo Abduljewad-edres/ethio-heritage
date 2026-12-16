@@ -87,20 +87,29 @@ export const getHistorianApplications = async (req, res) => {
     if (mongoose.connection.readyState === 1) {
       // Auto-sync: ensure all registered users with role 'historian' have an application record
       try {
-        const historianUsers = await User.find({ role: 'historian' }).select('_id fullName email role accountStatus createdAt');
+        const historianUsers = await User.find({ role: 'historian' }).select('_id fullName email role accountStatus registrationDetails bio createdAt');
         for (const hUser of historianUsers) {
           const exists = await HistorianApplication.findOne({ userId: hUser._id });
           if (!exists) {
+            const det = hUser.registrationDetails || {};
             await HistorianApplication.create({
               userId: hUser._id,
-              academicSpecialization: 'Ethiopian Cultural & Historical Studies',
-              affiliationInstitution: 'Academic / Independent Researcher',
-              yearsOfExperience: 3,
-              motivationStatement: `Application for verification submitted during account registration by ${hUser.fullName} (${hUser.email}).`,
-              professionalBiography: `Registered historian applicant: ${hUser.fullName}`,
-              qualifications: 'Academic Credentials Submitted upon Registration',
-              areasOfExpertise: ['Ethiopian History & Heritage'],
-              applicationStatus: hUser.accountStatus === 'active' ? 'approved' : 'pending',
+              academicSpecialization: det.academicSpecialization || 'Ethiopian Cultural & Historical Studies',
+              affiliationInstitution: det.affiliationInstitution || 'Academic / Independent Researcher',
+              yearsOfExperience: det.yearsOfExperience || 1,
+              motivationStatement:
+                det.motivationStatement ||
+                hUser.bio ||
+                `Application for verification submitted during account registration by ${hUser.fullName} (${hUser.email}).`,
+              professionalBiography: det.motivationStatement || hUser.bio || `Registered historian applicant: ${hUser.fullName}`,
+              qualifications: det.affiliationInstitution || 'Academic Credentials Submitted upon Registration',
+              areasOfExpertise: det.academicSpecialization ? [det.academicSpecialization] : ['Ethiopian History & Heritage'],
+              applicationStatus:
+                hUser.accountStatus === 'active'
+                  ? 'approved'
+                  : hUser.accountStatus === 'rejected'
+                  ? 'rejected'
+                  : 'pending',
               submittedAt: hUser.createdAt || new Date(),
             });
           }
@@ -183,7 +192,7 @@ export const reviewHistorianApplication = async (req, res) => {
           userTarget.role = 'historian';
           userTarget.accountStatus = 'active';
         } else {
-          userTarget.accountStatus = 'suspended';
+          userTarget.accountStatus = 'rejected';
         }
       }
       saveMockStore();
@@ -212,7 +221,7 @@ export const reviewHistorianApplication = async (req, res) => {
         targetUser.accountStatus = 'active';
         await targetUser.save();
       } else if (decision === 'rejected') {
-        targetUser.accountStatus = 'suspended';
+        targetUser.accountStatus = 'rejected';
         await targetUser.save();
       }
 

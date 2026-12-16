@@ -44,11 +44,16 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (userData) => {
     const res = await api.post('/auth/register', userData);
-    if (res.data?.token && res.data?.user) {
+    if (res.data?.token && res.data?.user && res.data.user.accountStatus === 'active') {
       setToken(res.data.token);
       setUser(res.data.user);
       localStorage.setItem('heritage360_token', res.data.token);
       localStorage.setItem('heritage360_user', JSON.stringify(res.data.user));
+    } else {
+      setToken(null);
+      setUser(null);
+      localStorage.removeItem('heritage360_token');
+      localStorage.removeItem('heritage360_user');
     }
     return res.data;
   };
@@ -72,7 +77,7 @@ export const AuthProvider = ({ children }) => {
   const isAdmin = user?.role === 'admin';
   const isHistorian = user?.role === 'historian';
   const isInstitution = user?.role === 'institution';
-  const isAuthenticated = Boolean(user && token);
+  const isAuthenticated = Boolean(user && token && user.accountStatus === 'active');
 
   return (
     <AuthContext.Provider

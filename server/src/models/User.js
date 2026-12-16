@@ -44,6 +44,18 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    registrationDetails: {
+      academicSpecialization: { type: String, default: '' },
+      affiliationInstitution: { type: String, default: '' },
+      yearsOfExperience: { type: Number, default: 0 },
+      motivationStatement: { type: String, default: '' },
+      institutionName: { type: String, default: '' },
+      institutionType: { type: String, default: '' },
+      contactPhone: { type: String, default: '' },
+      region: { type: String, default: '' },
+      address: { type: String, default: '' },
+      website: { type: String, default: '' },
+    },
   },
   { timestamps: true }
 );

@@ -24,6 +24,15 @@ export const authenticate = async (req, res, next) => {
           accountStatus: 'active',
         };
       }
+      if (mockUser.accountStatus !== 'active') {
+        return res.status(403).json({
+          success: false,
+          message:
+            mockUser.accountStatus === 'pending'
+              ? 'Your account is pending administrator approval.'
+              : 'Your account is not active. Please contact administration.',
+        });
+      }
       req.user = mockUser;
       return next();
     }
@@ -39,12 +48,27 @@ export const authenticate = async (req, res, next) => {
       // Fallback check in mockUsers
       const mockUser = mockUsers.find((u) => u._id === decoded.id || u.email === decoded.email);
       if (mockUser) {
+        if (mockUser.accountStatus !== 'active') {
+          return res.status(403).json({
+            success: false,
+            message:
+              mockUser.accountStatus === 'pending'
+                ? 'Your account is pending administrator approval.'
+                : 'Your account is not active.',
+          });
+        }
         req.user = mockUser;
         return next();
       }
       return res.status(401).json({ success: false, message: 'User account not found.' });
     }
 
+    if (user.accountStatus === 'pending') {
+      return res.status(403).json({ success: false, message: 'Your account is pending administrator approval.' });
+    }
+    if (user.accountStatus === 'rejected') {
+      return res.status(403).json({ success: false, message: 'Your registration request was declined by administration.' });
+    }
     if (user.accountStatus === 'suspended') {
       return res.status(403).json({ success: false, message: 'Your account has been suspended. Please contact support.' });
     }

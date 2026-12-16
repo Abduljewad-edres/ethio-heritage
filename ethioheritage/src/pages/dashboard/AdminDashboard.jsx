@@ -51,6 +51,8 @@ export default function AdminDashboard() {
   const [quizzesCount, setQuizzesCount] = useState(0);
   const [unreadContactCount, setUnreadContactCount] = useState(0);
   const [contactSubTab, setContactSubTab] = useState('inbox');
+  const [regFilter, setRegFilter] = useState('pending');
+  const [selectedRegUser, setSelectedRegUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Review modal state
@@ -361,6 +363,7 @@ export default function AdminDashboard() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '1rem', marginBottom: '2rem' }}>
         {[
           { id: 'overview', label: 'Platform Analytics', icon: Activity },
+          { id: 'registrations', label: 'Registrations', icon: UserCheck, count: usersList.filter((u) => u.accountStatus === 'pending').length },
           { id: 'contributions', label: 'Review Queue', icon: FileCheck, count: contributions.filter((c) => c.submissionStatus === 'pending').length },
           { id: 'virtual_tours', label: '360° Tours', icon: Eye, count: virtualTours.length },
           { id: 'stories', label: 'Oral Stories', icon: BookOpen, count: storiesCount },
@@ -651,6 +654,30 @@ export default function AdminDashboard() {
               </button>
 
               <button
+                onClick={() => setActiveSection('registrations')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  padding: '1rem',
+                  background: 'var(--bg-deep)',
+                  border: usersList.filter((u) => u.accountStatus === 'pending').length > 0 ? '1px solid var(--border-gold)' : '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-sm)',
+                  textAlign: 'left',
+                  color: 'var(--text-main)',
+                  cursor: 'pointer',
+                }}
+              >
+                <UserCheck size={20} color="#f59e0b" />
+                <div>
+                  <div style={{ fontWeight: 600 }}>Registration Approvals</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    {usersList.filter((u) => u.accountStatus === 'pending').length} new account(s) waiting for approval
+                  </div>
+                </div>
+              </button>
+
+              <button
                 onClick={() => setActiveSection('historians')}
                 style={{
                   display: 'flex',
@@ -701,6 +728,181 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* Section: New Account Registrations & Approvals (All Roles) */}
+      {activeSection === 'registrations' && (() => {
+        const pendingCount = usersList.filter((u) => u.accountStatus === 'pending').length;
+        const filteredUsers =
+          regFilter === 'all'
+            ? usersList
+            : usersList.filter((u) => u.accountStatus === regFilter);
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <UserCheck size={20} color="var(--gold-primary)" />
+                  Account Registration Approvals ({pendingCount} pending)
+                </h3>
+                <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                  Review full registrant details (Historians, Institutions, and Members). New accounts cannot access their dashboard until approved here.
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                {[
+                  { id: 'pending', label: `Pending (${pendingCount})` },
+                  { id: 'active', label: 'Approved' },
+                  { id: 'rejected', label: 'Declined' },
+                  { id: 'all', label: `All (${usersList.length})` },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setRegFilter(f.id)}
+                    className={`btn btn-sm ${regFilter === f.id ? 'btn-primary' : 'btn-secondary'}`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredUsers.length === 0 ? (
+              <div className="card-glass" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
+                <p style={{ color: 'var(--text-muted)' }}>
+                  {regFilter === 'pending'
+                    ? 'No pending user, historian, or institution registrations.'
+                    : 'No registrations match this filter.'}
+                </p>
+              </div>
+            ) : (
+              filteredUsers.map((u) => {
+                const det = u.registrationDetails || {};
+                const badgeClass =
+                  u.accountStatus === 'active'
+                    ? 'badge-green'
+                    : u.accountStatus === 'pending'
+                    ? 'badge-gold'
+                    : 'badge-red';
+
+                return (
+                  <div
+                    key={u._id}
+                    className="card-glass"
+                    style={{
+                      padding: 'clamp(1.15rem, 3vw, 1.75rem)',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      justifyContent: 'space-between',
+                      gap: '1.25rem',
+                      border: u.accountStatus === 'pending' ? '1px solid var(--border-gold)' : '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
+                        <span className={`badge ${badgeClass}`}>
+                          {(u.accountStatus || 'pending').toUpperCase()}
+                        </span>
+                        <span className="badge badge-gold" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                          {u.role === 'historian' ? '📜 Historian' : u.role === 'institution' ? '🏛️ Institution' : u.role === 'admin' ? '👑 Admin' : '👤 Member'}
+                        </span>
+                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                          Lang: {(u.preferredLanguage || 'en').toUpperCase()}
+                          {u.createdAt && ` • Registered ${new Date(u.createdAt).toLocaleDateString()}`}
+                        </span>
+                      </div>
+
+                      <h4 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#fff', marginBottom: '0.15rem' }}>
+                        {u.fullName}
+                      </h4>
+                      <div style={{ fontSize: '0.84rem', color: 'var(--gold-primary)', marginBottom: '0.75rem' }}>
+                        {u.email}
+                      </div>
+
+                      {/* Role-Specific Registration Details */}
+                      <div style={{ background: 'var(--bg-deep)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', padding: '0.85rem 1rem', fontSize: '0.83rem', color: '#d1d5db', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                        {u.role === 'historian' && (
+                          <>
+                            <div><strong style={{ color: 'var(--text-muted)' }}>Specialization:</strong> {det.academicSpecialization || 'Not specified'}</div>
+                            <div><strong style={{ color: 'var(--text-muted)' }}>Affiliation:</strong> {det.affiliationInstitution || 'Not specified'}</div>
+                            <div><strong style={{ color: 'var(--text-muted)' }}>Experience:</strong> {det.yearsOfExperience || 0} year(s)</div>
+                          </>
+                        )}
+                        {u.role === 'institution' && (
+                          <>
+                            <div><strong style={{ color: 'var(--text-muted)' }}>Institution Name:</strong> {det.institutionName || 'Not specified'}</div>
+                            <div><strong style={{ color: 'var(--text-muted)' }}>Type:</strong> {(det.institutionType || 'cultural_center').replace(/_/g, ' ')}</div>
+                            {(det.region || det.address) && (
+                              <div><strong style={{ color: 'var(--text-muted)' }}>Location:</strong> {[det.address, det.region].filter(Boolean).join(', ')}</div>
+                            )}
+                            {det.contactPhone && (
+                              <div><strong style={{ color: 'var(--text-muted)' }}>Phone:</strong> {det.contactPhone}</div>
+                            )}
+                            {det.website && (
+                              <div><strong style={{ color: 'var(--text-muted)' }}>Website:</strong> {det.website}</div>
+                            )}
+                          </>
+                        )}
+                        <div>
+                          <strong style={{ color: 'var(--text-muted)' }}>Bio / Motivation:</strong>{' '}
+                          {det.motivationStatement || u.bio || 'No statement provided.'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.6rem', flexShrink: 0 }}>
+                      <button
+                        onClick={() => setSelectedRegUser(u)}
+                        className="btn btn-secondary btn-sm"
+                      >
+                        <Eye size={15} /> View Full Details
+                      </button>
+
+                      {u.accountStatus === 'pending' && (
+                        <>
+                          <button
+                            onClick={() => handleUserStatus(u._id, 'active')}
+                            className="btn btn-primary btn-sm"
+                          >
+                            <UserCheck size={15} /> Approve & Unlock Dashboard
+                          </button>
+                          <button
+                            onClick={() => handleUserStatus(u._id, 'rejected')}
+                            className="btn btn-secondary btn-sm"
+                            style={{ color: '#f87171', borderColor: 'rgba(248, 113, 113, 0.35)' }}
+                          >
+                            <UserX size={15} /> Decline
+                          </button>
+                        </>
+                      )}
+
+                      {u.accountStatus === 'active' && u.role !== 'admin' && (
+                        <button
+                          onClick={() => handleUserStatus(u._id, 'suspended')}
+                          className="btn btn-secondary btn-sm"
+                          style={{ color: '#f87171' }}
+                        >
+                          Suspend Account
+                        </button>
+                      )}
+
+                      {(u.accountStatus === 'rejected' || u.accountStatus === 'suspended') && (
+                        <button
+                          onClick={() => handleUserStatus(u._id, 'active')}
+                          className="btn btn-primary btn-sm"
+                        >
+                          <UserCheck size={15} /> Approve / Reactivate
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        );
+      })()}
 
       {/* Section 2: Contributions Review Queue (BR-05) */}
       {activeSection === 'contributions' && (
@@ -1024,26 +1226,49 @@ export default function AdminDashboard() {
                     </select>
                   </td>
                   <td style={{ padding: '0.75rem 0.5rem' }}>
-                    <span className={`badge ${u.accountStatus === 'active' ? 'badge-green' : 'badge-red'}`}>
+                    <span className={`badge ${u.accountStatus === 'active' ? 'badge-green' : u.accountStatus === 'pending' ? 'badge-gold' : 'badge-red'}`}>
                       {u.accountStatus}
                     </span>
                   </td>
                   <td style={{ padding: '0.75rem 0.5rem' }}>
-                    {u.accountStatus === 'active' ? (
+                    <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center', flexWrap: 'wrap' }}>
                       <button
-                        onClick={() => handleUserStatus(u._id, 'suspended')}
-                        style={{ color: '#f87171', fontSize: '0.78rem', textDecoration: 'underline' }}
+                        onClick={() => setSelectedRegUser(u)}
+                        style={{ color: 'var(--gold-primary)', fontSize: '0.78rem', textDecoration: 'underline' }}
                       >
-                        Suspend
+                        Details
                       </button>
-                    ) : (
-                      <button
-                        onClick={() => handleUserStatus(u._id, 'active')}
-                        style={{ color: '#34d399', fontSize: '0.78rem', textDecoration: 'underline' }}
-                      >
-                        Activate
-                      </button>
-                    )}
+                      {u.accountStatus === 'pending' ? (
+                        <>
+                          <button
+                            onClick={() => handleUserStatus(u._id, 'active')}
+                            style={{ color: '#34d399', fontSize: '0.78rem', fontWeight: 700, textDecoration: 'underline' }}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => handleUserStatus(u._id, 'rejected')}
+                            style={{ color: '#f87171', fontSize: '0.78rem', textDecoration: 'underline' }}
+                          >
+                            Decline
+                          </button>
+                        </>
+                      ) : u.accountStatus === 'active' ? (
+                        <button
+                          onClick={() => handleUserStatus(u._id, 'suspended')}
+                          style={{ color: '#f87171', fontSize: '0.78rem', textDecoration: 'underline' }}
+                        >
+                          Suspend
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleUserStatus(u._id, 'active')}
+                          style={{ color: '#34d399', fontSize: '0.78rem', textDecoration: 'underline' }}
+                        >
+                          Activate
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -1601,6 +1826,163 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* Registrant Details Inspection & Approval Modal */}
+      {selectedRegUser && (() => {
+        const det = selectedRegUser.registrationDetails || {};
+        return (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.85)',
+              backdropFilter: 'blur(8px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 3600,
+              padding: '1rem',
+              overflowY: 'auto',
+            }}
+            onClick={() => setSelectedRegUser(null)}
+          >
+            <div
+              className="card-glass responsive-card-pad"
+              style={{
+                width: '100%',
+                maxWidth: '620px',
+                maxHeight: '90vh',
+                overflowY: 'auto',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-gold)',
+                borderRadius: 'var(--radius-lg)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.85rem' }}>
+                <div>
+                  <div className="badge badge-gold" style={{ marginBottom: '0.35rem' }}>
+                    Registration Verification Details
+                  </div>
+                  <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#fff' }}>
+                    {selectedRegUser.fullName}
+                  </h3>
+                </div>
+                <button onClick={() => setSelectedRegUser(null)} style={{ color: 'var(--text-muted)' }}>
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.88rem', marginBottom: '1.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Email Address</span>
+                  <strong style={{ color: 'var(--gold-primary)' }}>{selectedRegUser.email}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Account Type / Role</span>
+                  <strong style={{ color: '#fff', textTransform: 'capitalize' }}>{selectedRegUser.role}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Current Status</span>
+                  <span className={`badge ${selectedRegUser.accountStatus === 'active' ? 'badge-green' : selectedRegUser.accountStatus === 'pending' ? 'badge-gold' : 'badge-red'}`}>
+                    {selectedRegUser.accountStatus}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Preferred Language</span>
+                  <strong style={{ color: '#fff', textTransform: 'uppercase' }}>{selectedRegUser.preferredLanguage || 'en'}</strong>
+                </div>
+
+                {selectedRegUser.role === 'historian' && (
+                  <>
+                    <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Academic Specialization</div>
+                      <div style={{ color: '#fff', fontWeight: 600 }}>{det.academicSpecialization || 'Not specified'}</div>
+                    </div>
+                    <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Institutional Affiliation</div>
+                      <div style={{ color: '#fff', fontWeight: 600 }}>{det.affiliationInstitution || 'Not specified'}</div>
+                    </div>
+                    <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Years of Experience</div>
+                      <div style={{ color: '#fff', fontWeight: 600 }}>{det.yearsOfExperience || 0} years</div>
+                    </div>
+                  </>
+                )}
+
+                {selectedRegUser.role === 'institution' && (
+                  <>
+                    <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Institution Name</div>
+                      <div style={{ color: '#fff', fontWeight: 600 }}>{det.institutionName || 'Not specified'}</div>
+                    </div>
+                    <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Institution Type</div>
+                      <div style={{ color: '#fff', fontWeight: 600, textTransform: 'capitalize' }}>
+                        {(det.institutionType || 'cultural_center').replace(/_/g, ' ')}
+                      </div>
+                    </div>
+                    {(det.address || det.region) && (
+                      <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Address & Region</div>
+                        <div style={{ color: '#fff', fontWeight: 600 }}>{[det.address, det.region].filter(Boolean).join(', ')}</div>
+                      </div>
+                    )}
+                    {det.contactPhone && (
+                      <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Official Phone</div>
+                        <div style={{ color: '#fff', fontWeight: 600 }}>{det.contactPhone}</div>
+                      </div>
+                    )}
+                    {det.website && (
+                      <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Website</div>
+                        <div style={{ color: 'var(--gold-primary)', fontWeight: 600 }}>{det.website}</div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                <div style={{ padding: '0.75rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>Bio / Motivation Statement</div>
+                  <div style={{ color: '#e5e7eb', lineHeight: 1.5 }}>
+                    {det.motivationStatement || selectedRegUser.bio || 'No statement provided.'}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap', paddingTop: '1rem', borderTop: '1px solid var(--border-subtle)' }}>
+                <button onClick={() => setSelectedRegUser(null)} className="btn btn-secondary btn-sm">
+                  Close
+                </button>
+                {selectedRegUser.accountStatus !== 'rejected' && selectedRegUser.role !== 'admin' && (
+                  <button
+                    onClick={() => {
+                      handleUserStatus(selectedRegUser._id, 'rejected');
+                      setSelectedRegUser(null);
+                    }}
+                    className="btn btn-secondary btn-sm"
+                    style={{ color: '#f87171', borderColor: 'rgba(248, 113, 113, 0.35)' }}
+                  >
+                    <UserX size={15} /> Decline Registration
+                  </button>
+                )}
+                {selectedRegUser.accountStatus !== 'active' && (
+                  <button
+                    onClick={() => {
+                      handleUserStatus(selectedRegUser._id, 'active');
+                      setSelectedRegUser(null);
+                    }}
+                    className="btn btn-primary btn-sm"
+                  >
+                    <UserCheck size={15} /> Approve & Unlock Dashboard
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { User } from '../models/User.js';
 import { HistorianApplication } from '../models/HistorianApplication.js';
+import { Institution } from '../models/Institution.js';
 import { generateToken } from '../utils/token.js';
 import { logAudit } from '../utils/auditLogger.js';
 import { mockUsers, mockHistorianApplications, saveMockStore } from '../utils/mockStore.js';
@@ -14,10 +15,17 @@ export const register = async (req, res) => {
       password,
       preferredLanguage = 'en',
       role = 'user',
-      academicSpecialization,
-      affiliationInstitution,
-      yearsOfExperience,
-      motivationStatement,
+      bio = '',
+      academicSpecialization = '',
+      affiliationInstitution = '',
+      yearsOfExperience = 0,
+      motivationStatement = '',
+      institutionName = '',
+      institutionType = 'cultural_center',
+      contactPhone = '',
+      region = '',
+      address = '',
+      website = '',
     } = req.body;
 
     if (!fullName || !email || !password) {
@@ -28,17 +36,44 @@ export const register = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Password must be at least 6 characters long.' });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+    const trimmedName = fullName.trim();
+
     // BR-01: Admin accounts cannot be created through public registration
     const assignedRole = role === 'admin' ? 'user' : ['user', 'historian', 'institution'].includes(role) ? role : 'user';
 
+    // All newly registered accounts (historian, institution, or member/other) require admin approval before accessing a dashboard
+    const accountStatus = 'pending';
+
+    const registrationDetails = {
+      academicSpecialization: academicSpecialization.trim(),
+      affiliationInstitution: affiliationInstitution.trim(),
+      yearsOfExperience: Number(yearsOfExperience) || 0,
+      motivationStatement: (motivationStatement || bio || '').trim(),
+      institutionName: institutionName.trim(),
+      institutionType: institutionType || 'cultural_center',
+      contactPhone: contactPhone.trim(),
+      region: region.trim(),
+      address: address.trim(),
+      website: website.trim(),
+    };
+
     if (mongoose.connection.readyState !== 1) {
+      const existingMock = mockUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
+      if (existingMock) {
+        return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
+      }
+
       const newUser = {
         _id: `usr_${Date.now()}`,
-        fullName: fullName.trim(),
-        email: email.toLowerCase().trim(),
+        fullName: trimmedName,
+        email: normalizedEmail,
         role: assignedRole,
-        accountStatus: assignedRole === 'user' ? 'active' : 'pending',
+        accountStatus,
         preferredLanguage,
+        bio: (bio || motivationStatement || '').trim(),
+        registrationDetails,
+        createdAt: new Date(),
       };
       mockUsers.push({ ...newUser, password });
 
@@ -52,30 +87,35 @@ export const register = async (req, res) => {
             role: newUser.role,
             accountStatus: newUser.accountStatus,
           },
-          academicSpecialization: academicSpecialization || 'Ethiopian Cultural & Historical Studies',
-          affiliationInstitution: affiliationInstitution || 'Independent Scholar / Researcher',
-          yearsOfExperience: Number(yearsOfExperience) || 1,
-          motivationStatement: motivationStatement || `Application to join Heritage360 as verified historian submitted by ${fullName.trim()}.`,
-          professionalBiography: motivationStatement || `Historian registration for ${fullName.trim()}`,
-          qualifications: affiliationInstitution || 'Academic Credentials Submitted upon Registration',
-          areasOfExpertise: academicSpecialization ? [academicSpecialization] : ['General Ethiopian History'],
+          academicSpecialization: registrationDetails.academicSpecialization || 'Ethiopian Cultural & Historical Studies',
+          affiliationInstitution: registrationDetails.affiliationInstitution || 'Independent Scholar / Researcher',
+          yearsOfExperience: registrationDetails.yearsOfExperience || 1,
+          motivationStatement:
+            registrationDetails.motivationStatement ||
+            `Application to join Heritage360 as verified historian submitted by ${trimmedName}.`,
+          professionalBiography: registrationDetails.motivationStatement || `Historian registration for ${trimmedName}`,
+          qualifications: registrationDetails.affiliationInstitution || 'Academic Credentials Submitted upon Registration',
+          areasOfExpertise: registrationDetails.academicSpecialization
+            ? [registrationDetails.academicSpecialization]
+            : ['General Ethiopian History'],
           applicationStatus: 'pending',
           submittedAt: new Date(),
           createdAt: new Date(),
         });
-        saveMockStore();
       }
 
-      const token = generateToken(newUser);
+      saveMockStore();
+
       return res.status(201).json({
         success: true,
-        message: 'Account registered successfully.',
-        token,
+        pendingApproval: true,
+        message: 'Registration submitted! Your account details are pending administrator approval before you can access your dashboard.',
+        token: null,
         user: newUser,
       });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
     }
@@ -83,29 +123,32 @@ export const register = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    // If registering as historian or institution, accountStatus is pending admin verification
-    const accountStatus = assignedRole === 'user' ? 'active' : 'pending';
-
     const user = await User.create({
-      fullName: fullName.trim(),
-      email: email.toLowerCase().trim(),
+      fullName: trimmedName,
+      email: normalizedEmail,
       passwordHash,
       role: assignedRole,
       accountStatus,
       preferredLanguage,
+      bio: (bio || motivationStatement || '').trim(),
+      registrationDetails,
     });
 
     if (assignedRole === 'historian') {
       try {
         await HistorianApplication.create({
           userId: user._id,
-          academicSpecialization: academicSpecialization || 'Ethiopian Cultural & Historical Studies',
-          affiliationInstitution: affiliationInstitution || 'Independent Scholar / Researcher',
-          yearsOfExperience: Number(yearsOfExperience) || 1,
-          motivationStatement: motivationStatement || `Application to join Heritage360 as verified historian submitted by ${fullName.trim()}.`,
-          professionalBiography: motivationStatement || `Historian registration for ${fullName.trim()}`,
-          qualifications: affiliationInstitution || 'Academic Credentials Submitted upon Registration',
-          areasOfExpertise: academicSpecialization ? [academicSpecialization] : ['General Ethiopian History'],
+          academicSpecialization: registrationDetails.academicSpecialization || 'Ethiopian Cultural & Historical Studies',
+          affiliationInstitution: registrationDetails.affiliationInstitution || 'Independent Scholar / Researcher',
+          yearsOfExperience: registrationDetails.yearsOfExperience || 1,
+          motivationStatement:
+            registrationDetails.motivationStatement ||
+            `Application to join Heritage360 as verified historian submitted by ${trimmedName}.`,
+          professionalBiography: registrationDetails.motivationStatement || `Historian registration for ${trimmedName}`,
+          qualifications: registrationDetails.affiliationInstitution || 'Academic Credentials Submitted upon Registration',
+          areasOfExpertise: registrationDetails.academicSpecialization
+            ? [registrationDetails.academicSpecialization]
+            : ['General Ethiopian History'],
           applicationStatus: 'pending',
           submittedAt: new Date(),
         });
@@ -114,7 +157,24 @@ export const register = async (req, res) => {
       }
     }
 
-    const token = generateToken(user);
+    if (assignedRole === 'institution') {
+      try {
+        await Institution.create({
+          institutionName: registrationDetails.institutionName || `${trimmedName} Institution`,
+          institutionType: registrationDetails.institutionType || 'cultural_center',
+          description: registrationDetails.motivationStatement || `Cultural institution registered by ${trimmedName}.`,
+          contactEmail: normalizedEmail,
+          contactPhone: registrationDetails.contactPhone || '',
+          address: registrationDetails.address || '',
+          region: registrationDetails.region || '',
+          website: registrationDetails.website || '',
+          representativeUserId: user._id,
+          verificationStatus: 'pending',
+        });
+      } catch (instErr) {
+        console.error('[Institution Create Error]:', instErr.message);
+      }
+    }
 
     await logAudit({
       req,
@@ -122,13 +182,14 @@ export const register = async (req, res) => {
       action: 'USER_REGISTER',
       targetCollection: 'users',
       targetId: user._id,
-      newValues: { email: user.email, role: user.role },
+      newValues: { email: user.email, role: user.role, accountStatus: user.accountStatus },
     });
 
     return res.status(201).json({
       success: true,
-      message: 'Account registered successfully.',
-      token,
+      pendingApproval: true,
+      message: 'Registration submitted! Your account details are pending administrator approval before you can access your dashboard.',
+      token: null,
       user: {
         id: user._id,
         fullName: user.fullName,
@@ -136,6 +197,7 @@ export const register = async (req, res) => {
         role: user.role,
         accountStatus: user.accountStatus,
         preferredLanguage: user.preferredLanguage,
+        registrationDetails: user.registrationDetails,
       },
     });
   } catch (err) {
@@ -171,6 +233,24 @@ export const login = async (req, res) => {
       if (!mockUser || (mockUser.password !== password && mockUser.password.toLowerCase() !== password.toLowerCase())) {
         return res.status(401).json({ success: false, message: 'Invalid email or password.' });
       }
+      if (mockUser.accountStatus === 'pending') {
+        return res.status(403).json({
+          success: false,
+          code: 'ACCOUNT_PENDING',
+          message: 'Your registration is pending administrator approval. You can access your dashboard once an admin approves your account.',
+        });
+      }
+      if (mockUser.accountStatus === 'rejected') {
+        return res.status(403).json({
+          success: false,
+          code: 'ACCOUNT_REJECTED',
+          message: 'Your registration was declined by the administrator.',
+        });
+      }
+      if (mockUser.accountStatus === 'suspended') {
+        return res.status(403).json({ success: false, message: 'This account has been suspended by administration.' });
+      }
+
       const token = generateToken(mockUser);
       return res.json({
         success: true,
@@ -202,10 +282,6 @@ export const login = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 
-    if (user.accountStatus === 'suspended') {
-      return res.status(403).json({ success: false, message: 'This account has been suspended by administration.' });
-    }
-
     let isMatch = await bcrypt.compare(password, user.passwordHash);
     // Allow case variations for common default passwords (e.g. Admin@123 vs admin@123)
     if (!isMatch) {
@@ -217,6 +293,24 @@ export const login = async (req, res) => {
 
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+
+    if (user.accountStatus === 'pending') {
+      return res.status(403).json({
+        success: false,
+        code: 'ACCOUNT_PENDING',
+        message: 'Your registration is pending administrator approval. You can access your dashboard once an admin approves your account.',
+      });
+    }
+    if (user.accountStatus === 'rejected') {
+      return res.status(403).json({
+        success: false,
+        code: 'ACCOUNT_REJECTED',
+        message: 'Your registration was declined by the administrator.',
+      });
+    }
+    if (user.accountStatus === 'suspended') {
+      return res.status(403).json({ success: false, message: 'This account has been suspended by administration.' });
     }
 
     const token = generateToken(user);

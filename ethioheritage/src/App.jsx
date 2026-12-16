@@ -87,7 +87,7 @@ class ErrorBoundary extends React.Component {
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, isAuthenticated, loading } = useAuth();
   if (loading) return null;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated || user?.accountStatus !== 'active') return <Navigate to="/login" replace />;
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
     return <Navigate to="/dashboard/user" replace />;
   }
