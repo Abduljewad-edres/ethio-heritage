@@ -33,18 +33,26 @@ const fileFilter = (req, file, cb) => {
     'video/mp4',
     'video/webm',
     'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   ];
 
   if (allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error(`Unsupported file type: ${file.mimetype}. Allowed: images, audio, video, pdf.`), false);
+    cb(new Error(`Unsupported file type: ${file.mimetype}. Allowed: images, audio, video, pdf, doc, docx.`), false);
   }
 };
 
 export const upload = multer({
   storage,
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
+  fileFilter,
+});
+
+export const docUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024 }, // 8MB per registration document
   fileFilter,
 });
 

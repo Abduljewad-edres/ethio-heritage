@@ -1,11 +1,83 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { User } from '../models/User.js';
 import { HistorianApplication } from '../models/HistorianApplication.js';
 import { Institution } from '../models/Institution.js';
+import { DocumentFile } from '../models/DocumentFile.js';
 import { generateToken } from '../utils/token.js';
 import { logAudit } from '../utils/auditLogger.js';
 import { mockUsers, mockHistorianApplications, saveMockStore } from '../utils/mockStore.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export const uploadRegistrationDocument = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Please attach a document file (PDF, image, DOC, or DOCX).' });
+    }
+
+    if (mongoose.connection.readyState === 1) {
+      const doc = await DocumentFile.create({
+        originalName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+        data: req.file.buffer,
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: 'Document uploaded successfully.',
+        fileUrl: `/api/v1/auth/documents/${doc._id}`,
+        fileName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+      });
+    }
+
+    // Fallback: write to local uploads directory when offline
+    const uploadDir = path.resolve(__dirname, '../../', process.env.UPLOAD_DIR || 'uploads');
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    const ext = path.extname(req.file.originalname).toLowerCase() || '.bin';
+    const filename = `regdoc-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
+    fs.writeFileSync(path.join(uploadDir, filename), req.file.buffer);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Document uploaded successfully.',
+      fileUrl: `/uploads/${filename}`,
+      fileName: req.file.originalname,
+      mimeType: req.file.mimetype,
+      size: req.file.size,
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const getRegistrationDocument = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ success: false, message: 'Document not found.' });
+    }
+    const doc = await DocumentFile.findById(id);
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Document not found.' });
+    }
+    const safeName = (doc.originalName || 'document').replace(/[^\w.\- ]+/g, '_');
+    res.setHeader('Content-Type', doc.mimeType || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
+    return res.send(doc.data);
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
 
 export const register = async (req, res) => {
   try {
@@ -16,16 +88,28 @@ export const register = async (req, res) => {
       preferredLanguage = 'en',
       role = 'user',
       bio = '',
+      phone = '',
+      city = '',
+      region = '',
+      country = 'Ethiopia',
+      occupation = '',
+      highestDegree = '',
+      universityName = '',
+      graduationYear = '',
       academicSpecialization = '',
       affiliationInstitution = '',
       yearsOfExperience = 0,
+      publicationsOrLinks = '',
       motivationStatement = '',
       institutionName = '',
       institutionType = 'cultural_center',
+      registrationNumber = '',
+      yearEstablished = '',
+      representativeTitle = '',
       contactPhone = '',
-      region = '',
       address = '',
       website = '',
+      supportingDocuments = [],
     } = req.body;
 
     if (!fullName || !email || !password) {
@@ -45,18 +129,45 @@ export const register = async (req, res) => {
     // All newly registered accounts (historian, institution, or member/other) require admin approval before accessing a dashboard
     const accountStatus = 'pending';
 
+    const sanitizedDocuments = Array.isArray(supportingDocuments)
+      ? supportingDocuments
+          .filter((d) => d && (d.fileUrl?.trim() || d.title?.trim()))
+          .map((d) => ({
+            title: (d.title || d.fileName || 'Supporting Document').trim(),
+            documentType: (d.documentType || 'education').trim(),
+            fileUrl: (d.fileUrl || '').trim(),
+            fileName: (d.fileName || '').trim(),
+            mimeType: (d.mimeType || '').trim(),
+          }))
+      : [];
+
     const registrationDetails = {
+      phone: (phone || contactPhone || '').trim(),
+      city: city.trim(),
+      region: region.trim(),
+      country: (country || 'Ethiopia').trim(),
+      occupation: occupation.trim(),
+      highestDegree: highestDegree.trim(),
+      universityName: universityName.trim(),
+      graduationYear: String(graduationYear || '').trim(),
       academicSpecialization: academicSpecialization.trim(),
       affiliationInstitution: affiliationInstitution.trim(),
       yearsOfExperience: Number(yearsOfExperience) || 0,
+      publicationsOrLinks: publicationsOrLinks.trim(),
       motivationStatement: (motivationStatement || bio || '').trim(),
       institutionName: institutionName.trim(),
       institutionType: institutionType || 'cultural_center',
-      contactPhone: contactPhone.trim(),
-      region: region.trim(),
+      registrationNumber: registrationNumber.trim(),
+      yearEstablished: String(yearEstablished || '').trim(),
+      representativeTitle: representativeTitle.trim(),
+      contactPhone: (contactPhone || phone || '').trim(),
       address: address.trim(),
       website: website.trim(),
     };
+
+    const fullLocation = [registrationDetails.address, registrationDetails.city, registrationDetails.region, registrationDetails.country]
+      .filter(Boolean)
+      .join(', ');
 
     if (mongoose.connection.readyState !== 1) {
       const existingMock = mockUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
@@ -73,6 +184,7 @@ export const register = async (req, res) => {
         preferredLanguage,
         bio: (bio || motivationStatement || '').trim(),
         registrationDetails,
+        supportingDocuments: sanitizedDocuments,
         createdAt: new Date(),
       };
       mockUsers.push({ ...newUser, password });
@@ -86,18 +198,30 @@ export const register = async (req, res) => {
             email: newUser.email,
             role: newUser.role,
             accountStatus: newUser.accountStatus,
+            preferredLanguage: newUser.preferredLanguage,
+            registrationDetails,
+            supportingDocuments: sanitizedDocuments,
           },
+          phone: registrationDetails.phone,
+          location: fullLocation,
+          highestDegree: registrationDetails.highestDegree,
+          universityName: registrationDetails.universityName,
+          graduationYear: registrationDetails.graduationYear,
           academicSpecialization: registrationDetails.academicSpecialization || 'Ethiopian Cultural & Historical Studies',
           affiliationInstitution: registrationDetails.affiliationInstitution || 'Independent Scholar / Researcher',
           yearsOfExperience: registrationDetails.yearsOfExperience || 1,
+          publicationsOrLinks: registrationDetails.publicationsOrLinks,
           motivationStatement:
             registrationDetails.motivationStatement ||
             `Application to join Heritage360 as verified historian submitted by ${trimmedName}.`,
           professionalBiography: registrationDetails.motivationStatement || `Historian registration for ${trimmedName}`,
-          qualifications: registrationDetails.affiliationInstitution || 'Academic Credentials Submitted upon Registration',
+          qualifications: [registrationDetails.highestDegree, registrationDetails.universityName, registrationDetails.affiliationInstitution]
+            .filter(Boolean)
+            .join(' — ') || 'Academic Credentials Submitted upon Registration',
           areasOfExpertise: registrationDetails.academicSpecialization
             ? [registrationDetails.academicSpecialization]
             : ['General Ethiopian History'],
+          supportingDocuments: sanitizedDocuments,
           applicationStatus: 'pending',
           submittedAt: new Date(),
           createdAt: new Date(),
@@ -109,7 +233,7 @@ export const register = async (req, res) => {
       return res.status(201).json({
         success: true,
         pendingApproval: true,
-        message: 'Registration submitted! Your account details are pending administrator approval before you can access your dashboard.',
+        message: 'Application submitted! Your full details and documents are pending administrator review before dashboard access is enabled.',
         token: null,
         user: newUser,
       });
@@ -132,23 +256,33 @@ export const register = async (req, res) => {
       preferredLanguage,
       bio: (bio || motivationStatement || '').trim(),
       registrationDetails,
+      supportingDocuments: sanitizedDocuments,
     });
 
     if (assignedRole === 'historian') {
       try {
         await HistorianApplication.create({
           userId: user._id,
+          phone: registrationDetails.phone,
+          location: fullLocation,
+          highestDegree: registrationDetails.highestDegree,
+          universityName: registrationDetails.universityName,
+          graduationYear: registrationDetails.graduationYear,
           academicSpecialization: registrationDetails.academicSpecialization || 'Ethiopian Cultural & Historical Studies',
           affiliationInstitution: registrationDetails.affiliationInstitution || 'Independent Scholar / Researcher',
           yearsOfExperience: registrationDetails.yearsOfExperience || 1,
+          publicationsOrLinks: registrationDetails.publicationsOrLinks,
           motivationStatement:
             registrationDetails.motivationStatement ||
             `Application to join Heritage360 as verified historian submitted by ${trimmedName}.`,
           professionalBiography: registrationDetails.motivationStatement || `Historian registration for ${trimmedName}`,
-          qualifications: registrationDetails.affiliationInstitution || 'Academic Credentials Submitted upon Registration',
+          qualifications: [registrationDetails.highestDegree, registrationDetails.universityName, registrationDetails.affiliationInstitution]
+            .filter(Boolean)
+            .join(' — ') || 'Academic Credentials Submitted upon Registration',
           areasOfExpertise: registrationDetails.academicSpecialization
             ? [registrationDetails.academicSpecialization]
             : ['General Ethiopian History'],
+          supportingDocuments: sanitizedDocuments,
           applicationStatus: 'pending',
           submittedAt: new Date(),
         });
@@ -166,8 +300,12 @@ export const register = async (req, res) => {
           contactEmail: normalizedEmail,
           contactPhone: registrationDetails.contactPhone || '',
           address: registrationDetails.address || '',
-          region: registrationDetails.region || '',
+          region: registrationDetails.region || registrationDetails.city || '',
           website: registrationDetails.website || '',
+          registrationNumber: registrationDetails.registrationNumber || '',
+          yearEstablished: registrationDetails.yearEstablished || '',
+          representativeTitle: registrationDetails.representativeTitle || '',
+          supportingDocuments: sanitizedDocuments,
           representativeUserId: user._id,
           verificationStatus: 'pending',
         });
@@ -182,13 +320,18 @@ export const register = async (req, res) => {
       action: 'USER_REGISTER',
       targetCollection: 'users',
       targetId: user._id,
-      newValues: { email: user.email, role: user.role, accountStatus: user.accountStatus },
+      newValues: {
+        email: user.email,
+        role: user.role,
+        accountStatus: user.accountStatus,
+        documentsCount: sanitizedDocuments.length,
+      },
     });
 
     return res.status(201).json({
       success: true,
       pendingApproval: true,
-      message: 'Registration submitted! Your account details are pending administrator approval before you can access your dashboard.',
+      message: 'Application submitted! Your full details and documents are pending administrator review before dashboard access is enabled.',
       token: null,
       user: {
         id: user._id,
@@ -198,6 +341,7 @@ export const register = async (req, res) => {
         accountStatus: user.accountStatus,
         preferredLanguage: user.preferredLanguage,
         registrationDetails: user.registrationDetails,
+        supportingDocuments: user.supportingDocuments,
       },
     });
   } catch (err) {

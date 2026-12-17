@@ -822,8 +822,21 @@ export default function AdminDashboard() {
 
                       {/* Role-Specific Registration Details */}
                       <div style={{ background: 'var(--bg-deep)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', padding: '0.85rem 1rem', fontSize: '0.83rem', color: '#d1d5db', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                        {(det.phone || det.contactPhone || det.city || det.region) && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', paddingBottom: '0.35rem', borderBottom: '1px solid var(--border-subtle)' }}>
+                            {(det.phone || det.contactPhone) && (
+                              <span><strong style={{ color: 'var(--text-muted)' }}>Phone:</strong> {det.phone || det.contactPhone}</span>
+                            )}
+                            {(det.city || det.region || det.country) && (
+                              <span><strong style={{ color: 'var(--text-muted)' }}>Location:</strong> {[det.city, det.region, det.country].filter(Boolean).join(', ')}</span>
+                            )}
+                          </div>
+                        )}
                         {u.role === 'historian' && (
                           <>
+                            {det.highestDegree && (
+                              <div><strong style={{ color: 'var(--text-muted)' }}>Education / Degree:</strong> {det.highestDegree}{det.universityName ? ` — ${det.universityName}` : ''}{det.graduationYear ? ` (${det.graduationYear})` : ''}</div>
+                            )}
                             <div><strong style={{ color: 'var(--text-muted)' }}>Specialization:</strong> {det.academicSpecialization || 'Not specified'}</div>
                             <div><strong style={{ color: 'var(--text-muted)' }}>Affiliation:</strong> {det.affiliationInstitution || 'Not specified'}</div>
                             <div><strong style={{ color: 'var(--text-muted)' }}>Experience:</strong> {det.yearsOfExperience || 0} year(s)</div>
@@ -832,22 +845,56 @@ export default function AdminDashboard() {
                         {u.role === 'institution' && (
                           <>
                             <div><strong style={{ color: 'var(--text-muted)' }}>Institution Name:</strong> {det.institutionName || 'Not specified'}</div>
-                            <div><strong style={{ color: 'var(--text-muted)' }}>Type:</strong> {(det.institutionType || 'cultural_center').replace(/_/g, ' ')}</div>
-                            {(det.region || det.address) && (
-                              <div><strong style={{ color: 'var(--text-muted)' }}>Location:</strong> {[det.address, det.region].filter(Boolean).join(', ')}</div>
+                            <div>
+                              <strong style={{ color: 'var(--text-muted)' }}>Type:</strong> {(det.institutionType || 'cultural_center').replace(/_/g, ' ')}
+                              {det.registrationNumber ? ` • License: ${det.registrationNumber}` : ''}
+                            </div>
+                            {det.representativeTitle && (
+                              <div><strong style={{ color: 'var(--text-muted)' }}>Applicant Title:</strong> {det.representativeTitle}</div>
                             )}
-                            {det.contactPhone && (
-                              <div><strong style={{ color: 'var(--text-muted)' }}>Phone:</strong> {det.contactPhone}</div>
+                            {det.address && (
+                              <div><strong style={{ color: 'var(--text-muted)' }}>Address:</strong> {det.address}</div>
                             )}
                             {det.website && (
                               <div><strong style={{ color: 'var(--text-muted)' }}>Website:</strong> {det.website}</div>
                             )}
                           </>
                         )}
+                        {u.role === 'user' && (det.occupation || det.highestDegree || det.affiliationInstitution) && (
+                          <>
+                            {det.occupation && <div><strong style={{ color: 'var(--text-muted)' }}>Occupation:</strong> {det.occupation}</div>}
+                            {det.highestDegree && <div><strong style={{ color: 'var(--text-muted)' }}>Education / Field:</strong> {det.highestDegree}</div>}
+                            {det.affiliationInstitution && <div><strong style={{ color: 'var(--text-muted)' }}>Affiliation:</strong> {det.affiliationInstitution}</div>}
+                          </>
+                        )}
                         <div>
                           <strong style={{ color: 'var(--text-muted)' }}>Bio / Motivation:</strong>{' '}
                           {det.motivationStatement || u.bio || 'No statement provided.'}
                         </div>
+
+                        {Array.isArray(u.supportingDocuments) && u.supportingDocuments.length > 0 && (
+                          <div style={{ marginTop: '0.35rem', paddingTop: '0.45rem', borderTop: '1px solid var(--border-subtle)' }}>
+                            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#34d399', marginBottom: '0.35rem' }}>
+                              Attached Education & Supporting Documents ({u.supportingDocuments.length}):
+                            </div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                              {u.supportingDocuments.map((doc, dIdx) => (
+                                <a
+                                  key={dIdx}
+                                  href={doc.fileUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-secondary btn-sm"
+                                  style={{ fontSize: '0.74rem', padding: '0.25rem 0.6rem' }}
+                                >
+                                  <FileText size={12} color="var(--gold-primary)" />
+                                  <span>{doc.title || doc.fileName || `Document ${dIdx + 1}`}</span>
+                                  <ExternalLink size={11} />
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -1127,10 +1174,17 @@ export default function AdminDashboard() {
               <p style={{ color: 'var(--text-muted)' }}>No pending historian verification requests.</p>
             </div>
           ) : (
-            historianApps.map((app) => (
+            historianApps.map((app) => {
+              const appDocs =
+                (Array.isArray(app.supportingDocuments) && app.supportingDocuments.length > 0
+                  ? app.supportingDocuments
+                  : app.userId?.supportingDocuments) || [];
+              const det = app.userId?.registrationDetails || {};
+
+              return (
               <div key={app._id} className="card-glass" style={{ padding: 'clamp(1.15rem, 3vw, 1.75rem)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '1.25rem' }}>
                 <div style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
                     <span className={`badge ${app.applicationStatus === 'approved' ? 'badge-green' : app.applicationStatus === 'rejected' ? 'badge-red' : 'badge-gold'}`}>
                       {(app.applicationStatus || 'pending').toUpperCase()}
                     </span>
@@ -1142,21 +1196,49 @@ export default function AdminDashboard() {
                   <h4 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#fff', marginBottom: '0.2rem' }}>
                     {app.userId?.fullName || 'Academic Applicant'}
                   </h4>
-                  {app.userId?.email && (
+                  {(app.userId?.email || app.phone || det.phone) && (
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
-                      {app.userId.email}
+                      {app.userId?.email}
+                      {(app.phone || det.phone) ? ` • ${app.phone || det.phone}` : ''}
+                      {(app.location || det.city) ? ` • ${app.location || [det.city, det.region].filter(Boolean).join(', ')}` : ''}
                     </div>
                   )}
-                  <div style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', marginBottom: '0.75rem' }}>
+                  {(app.highestDegree || det.highestDegree || app.universityName || det.universityName) && (
+                    <div style={{ fontSize: '0.83rem', color: '#34d399', marginBottom: '0.25rem', fontWeight: 600 }}>
+                      🎓 {app.highestDegree || det.highestDegree || 'Degree'}
+                      {(app.universityName || det.universityName) ? ` — ${app.universityName || det.universityName}` : ''}
+                      {(app.graduationYear || det.graduationYear) ? ` (${app.graduationYear || det.graduationYear})` : ''}
+                    </div>
+                  )}
+                  <div style={{ fontSize: '0.85rem', color: 'var(--gold-primary)', marginBottom: '0.65rem' }}>
                     {app.affiliationInstitution || app.qualifications || 'Independent Scholar'} ({app.yearsOfExperience || 1} years experience)
                   </div>
 
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '0.65rem' }}>
                     {app.motivationStatement || app.professionalBiography || 'Application submitted for archival and verification credentials review.'}
                   </p>
+
+                  {appDocs.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.4rem' }}>
+                      {appDocs.map((doc, dIdx) => (
+                        <a
+                          key={dIdx}
+                          href={doc.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-secondary btn-sm"
+                          style={{ fontSize: '0.75rem', padding: '0.28rem 0.65rem' }}
+                        >
+                          <FileText size={13} color="var(--gold-primary)" />
+                          <span>{doc.title || doc.fileName || `Document ${dIdx + 1}`}</span>
+                          <ExternalLink size={11} />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                   {app.applicationStatus === 'pending' ? (
                     <>
                       <button
@@ -1179,7 +1261,8 @@ export default function AdminDashboard() {
                   )}
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       )}
@@ -1893,20 +1976,44 @@ export default function AdminDashboard() {
                   <strong style={{ color: '#fff', textTransform: 'uppercase' }}>{selectedRegUser.preferredLanguage || 'en'}</strong>
                 </div>
 
+                {(det.phone || det.contactPhone) && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Phone Number</span>
+                    <strong style={{ color: '#fff' }}>{det.phone || det.contactPhone}</strong>
+                  </div>
+                )}
+
+                {(det.city || det.region || det.country) && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap', padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Location</span>
+                    <strong style={{ color: '#fff' }}>{[det.city, det.region, det.country].filter(Boolean).join(', ')}</strong>
+                  </div>
+                )}
+
                 {selectedRegUser.role === 'historian' && (
                   <>
+                    <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Highest Educational Qualification</div>
+                      <div style={{ color: '#34d399', fontWeight: 600 }}>
+                        {det.highestDegree || 'Not specified'}
+                        {det.universityName ? ` — ${det.universityName}` : ''}
+                        {det.graduationYear ? ` (${det.graduationYear})` : ''}
+                      </div>
+                    </div>
                     <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Academic Specialization</div>
                       <div style={{ color: '#fff', fontWeight: 600 }}>{det.academicSpecialization || 'Not specified'}</div>
                     </div>
                     <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Institutional Affiliation</div>
-                      <div style={{ color: '#fff', fontWeight: 600 }}>{det.affiliationInstitution || 'Not specified'}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Institutional Affiliation & Experience</div>
+                      <div style={{ color: '#fff', fontWeight: 600 }}>{det.affiliationInstitution || 'Independent Scholar'} ({det.yearsOfExperience || 0} years)</div>
                     </div>
-                    <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Years of Experience</div>
-                      <div style={{ color: '#fff', fontWeight: 600 }}>{det.yearsOfExperience || 0} years</div>
-                    </div>
+                    {det.publicationsOrLinks && (
+                      <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Publications / Research Links</div>
+                        <div style={{ color: 'var(--gold-primary)', fontWeight: 600, wordBreak: 'break-word' }}>{det.publicationsOrLinks}</div>
+                      </div>
+                    )}
                   </>
                 )}
 
@@ -1917,21 +2024,23 @@ export default function AdminDashboard() {
                       <div style={{ color: '#fff', fontWeight: 600 }}>{det.institutionName || 'Not specified'}</div>
                     </div>
                     <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Institution Type</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Type, License & Established</div>
                       <div style={{ color: '#fff', fontWeight: 600, textTransform: 'capitalize' }}>
                         {(det.institutionType || 'cultural_center').replace(/_/g, ' ')}
+                        {det.registrationNumber ? ` • License: ${det.registrationNumber}` : ''}
+                        {det.yearEstablished ? ` • Est. ${det.yearEstablished}` : ''}
                       </div>
                     </div>
+                    {det.representativeTitle && (
+                      <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Representative Position / Title</div>
+                        <div style={{ color: '#fff', fontWeight: 600 }}>{det.representativeTitle}</div>
+                      </div>
+                    )}
                     {(det.address || det.region) && (
                       <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Address & Region</div>
                         <div style={{ color: '#fff', fontWeight: 600 }}>{[det.address, det.region].filter(Boolean).join(', ')}</div>
-                      </div>
-                    )}
-                    {det.contactPhone && (
-                      <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Official Phone</div>
-                        <div style={{ color: '#fff', fontWeight: 600 }}>{det.contactPhone}</div>
                       </div>
                     )}
                     {det.website && (
@@ -1943,11 +2052,96 @@ export default function AdminDashboard() {
                   </>
                 )}
 
+                {selectedRegUser.role === 'user' && (det.occupation || det.highestDegree || det.affiliationInstitution) && (
+                  <>
+                    {det.occupation && (
+                      <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Occupation / Role</div>
+                        <div style={{ color: '#fff', fontWeight: 600 }}>{det.occupation}</div>
+                      </div>
+                    )}
+                    {(det.highestDegree || det.affiliationInstitution) && (
+                      <div style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Education & Affiliation</div>
+                        <div style={{ color: '#fff', fontWeight: 600 }}>
+                          {[det.highestDegree, det.affiliationInstitution].filter(Boolean).join(' — ')}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
                 <div style={{ padding: '0.75rem 0.85rem', background: 'var(--bg-deep)', borderRadius: 'var(--radius-sm)' }}>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>Bio / Motivation Statement</div>
                   <div style={{ color: '#e5e7eb', lineHeight: 1.5 }}>
                     {det.motivationStatement || selectedRegUser.bio || 'No statement provided.'}
                   </div>
+                </div>
+
+                {/* Education & Supporting Documents Panel */}
+                <div style={{ padding: '0.85rem', background: 'var(--bg-deep)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--gold-primary)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <FileText size={14} /> Education & Supporting Documents ({selectedRegUser.supportingDocuments?.length || 0})
+                  </div>
+
+                  {!selectedRegUser.supportingDocuments || selectedRegUser.supportingDocuments.length === 0 ? (
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      No supporting documents uploaded.
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                      {selectedRegUser.supportingDocuments.map((doc, idx) => {
+                        const isImage =
+                          doc.mimeType?.startsWith('image/') ||
+                          /\.(png|jpe?g|webp|gif)$/i.test(doc.fileName || doc.fileUrl || '');
+
+                        return (
+                          <div
+                            key={idx}
+                            style={{
+                              background: 'var(--bg-card)',
+                              border: '1px solid var(--border-subtle)',
+                              borderRadius: 'var(--radius-sm)',
+                              padding: '0.6rem 0.75rem',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '0.45rem',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                              <div>
+                                <span className="badge badge-gold" style={{ fontSize: '0.64rem', marginRight: '0.45rem' }}>
+                                  {(doc.documentType || 'document').replace(/_/g, ' ')}
+                                </span>
+                                <strong style={{ color: '#fff', fontSize: '0.84rem' }}>
+                                  {doc.title || doc.fileName || `Document #${idx + 1}`}
+                                </strong>
+                              </div>
+                              {doc.fileUrl && (
+                                <a
+                                  href={doc.fileUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-secondary btn-sm"
+                                  style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
+                                >
+                                  <ExternalLink size={12} /> Open / Download
+                                </a>
+                              )}
+                            </div>
+
+                            {isImage && doc.fileUrl && (
+                              <img
+                                src={doc.fileUrl}
+                                alt={doc.title || 'Supporting document'}
+                                style={{ maxHeight: '180px', width: 'auto', objectFit: 'contain', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
 

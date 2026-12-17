@@ -8,6 +8,26 @@ const historianApplicationSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    phone: {
+      type: String,
+      default: '',
+    },
+    location: {
+      type: String,
+      default: '',
+    },
+    highestDegree: {
+      type: String,
+      default: '',
+    },
+    universityName: {
+      type: String,
+      default: '',
+    },
+    graduationYear: {
+      type: String,
+      default: '',
+    },
     academicSpecialization: {
       type: String,
       default: 'Ethiopian Cultural & Historical Studies',
@@ -19,6 +39,10 @@ const historianApplicationSchema = new mongoose.Schema(
     yearsOfExperience: {
       type: Number,
       default: 1,
+    },
+    publicationsOrLinks: {
+      type: String,
+      default: '',
     },
     motivationStatement: {
       type: String,
@@ -39,8 +63,11 @@ const historianApplicationSchema = new mongoose.Schema(
     ],
     supportingDocuments: [
       {
-        title: String,
-        fileUrl: String,
+        title: { type: String, default: '' },
+        documentType: { type: String, default: 'education' },
+        fileUrl: { type: String, default: '' },
+        fileName: { type: String, default: '' },
+        mimeType: { type: String, default: '' },
       },
     ],
     applicationStatus: {

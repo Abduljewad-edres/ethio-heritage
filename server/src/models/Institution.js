@@ -38,6 +38,27 @@ const institutionSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    registrationNumber: {
+      type: String,
+      default: '',
+    },
+    yearEstablished: {
+      type: String,
+      default: '',
+    },
+    representativeTitle: {
+      type: String,
+      default: '',
+    },
+    supportingDocuments: [
+      {
+        title: { type: String, default: '' },
+        documentType: { type: String, default: 'license' },
+        fileUrl: { type: String, default: '' },
+        fileName: { type: String, default: '' },
+        mimeType: { type: String, default: '' },
+      },
+    ],
     representativeUserId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
