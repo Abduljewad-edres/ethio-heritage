@@ -18,6 +18,7 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useBookmarks } from '../../context/BookmarkContext';
+import { resolveBackendUrl } from '../../services/api';
 
 export default function Navbar() {
   const { language, changeLanguage, t } = useLanguage();
@@ -253,7 +254,7 @@ export default function Navbar() {
                   }}
                 >
                   {user?.profileImage ? (
-                    <img src={user.profileImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={resolveBackendUrl(user.profileImage)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
                     user?.fullName?.[0]?.toUpperCase() || 'U'
                   )}

@@ -10,6 +10,7 @@ import {
   Compass,
   Info,
 } from 'lucide-react';
+import { resolveBackendUrl } from '../../services/api';
 
 export const PANORAMA_SITES = [
   {
@@ -162,7 +163,7 @@ export default function PanoramaViewer({ sites = PANORAMA_SITES, initialSiteId =
 
   const getSiteImage = (site) => {
     if (!site) return 'https://images.unsplash.com/photo-1596401057633-54a8fe8ef647?w=2000&auto=format&fit=crop&q=80';
-    return site.imageUrl || site.image || site.thumbnailUrl;
+    return resolveBackendUrl(site.imageUrl || site.image || site.thumbnailUrl);
   };
 
   const getSiteRegion = (site) => {

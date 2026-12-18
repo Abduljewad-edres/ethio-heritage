@@ -28,7 +28,7 @@ import {
   Mountain,
   Award,
 } from 'lucide-react';
-import api from '../services/api';
+import api, { resolveBackendUrl } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { useBookmarks } from '../context/BookmarkContext';
 import ReportModal from '../components/common/ReportModal';
@@ -124,15 +124,16 @@ export default function HeritageDetailPage() {
   const photos = [];
   if (record.thumbnailUrl) {
     photos.push({
-      url: record.thumbnailUrl,
+      url: resolveBackendUrl(record.thumbnailUrl),
       caption: record.title?.[activeLangTab] || record.title?.en || 'Principal Archival Overview',
       photographer: record.institutionId?.institutionName || 'Authority for Research and Conservation of Cultural Heritage',
     });
   }
   if (record.galleryPhotos && Array.isArray(record.galleryPhotos)) {
     record.galleryPhotos.forEach((item) => {
-      if (item.url && !photos.some((p) => p.url === item.url)) {
-        photos.push(item);
+      const resolvedUrl = resolveBackendUrl(item.url);
+      if (resolvedUrl && !photos.some((p) => p.url === resolvedUrl)) {
+        photos.push({ ...item, url: resolvedUrl });
       }
     });
   }
@@ -227,7 +228,7 @@ export default function HeritageDetailPage() {
       {/* Hero Visual Header Banner */}
       <div className="detail-hero-banner">
         <img
-          src={record.thumbnailUrl || photos[0]?.url}
+          src={resolveBackendUrl(record.thumbnailUrl) || photos[0]?.url}
           alt={title}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
@@ -562,7 +563,7 @@ export default function HeritageDetailPage() {
                 <span>Audio Recording & Liturgical Chant</span>
               </div>
               <audio controls style={{ width: '100%', borderRadius: 'var(--radius-sm)' }}>
-                <source src={record.audioUrl} type="audio/mpeg" />
+                <source src={resolveBackendUrl(record.audioUrl)} type="audio/mpeg" />
                 Your browser does not support the audio element.
               </audio>
             </div>

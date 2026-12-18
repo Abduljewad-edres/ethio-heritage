@@ -1,9 +1,11 @@
 services:
+  # 1. Backend API Web Service (Node / Express)
   - type: web
-    name: ethio-heritage
+    name: ethio-heritage-api
     runtime: node
     plan: free
-    buildCommand: npm run build
+    rootDir: server
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/v1/health
     envVars:
@@ -15,4 +17,23 @@ services:
         generateValue: true
       - key: MONGODB_URI
         sync: false
+      - key: CLIENT_URL
+        value: "*"
 
+  # 2. Frontend Static Site (React / Vite)
+  - type: web
+    name: ethio-heritage-client
+    runtime: static
+    rootDir: client
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: ethio-heritage-api
+          property: host
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

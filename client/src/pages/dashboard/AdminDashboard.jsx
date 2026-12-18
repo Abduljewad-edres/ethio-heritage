@@ -29,7 +29,7 @@ import {
   Mail,
   Phone,
 } from 'lucide-react';
-import api from '../../services/api';
+import api, { resolveBackendUrl } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import AdminStoriesManager from './admin/AdminStoriesManager';
 import AdminQuizzesManager from './admin/AdminQuizzesManager';
@@ -881,7 +881,7 @@ export default function AdminDashboard() {
                               {u.supportingDocuments.map((doc, dIdx) => (
                                 <a
                                   key={dIdx}
-                                  href={doc.fileUrl}
+                                  href={resolveBackendUrl(doc.fileUrl)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="btn btn-secondary btn-sm"
@@ -1223,7 +1223,7 @@ export default function AdminDashboard() {
                       {appDocs.map((doc, dIdx) => (
                         <a
                           key={dIdx}
-                          href={doc.fileUrl}
+                          href={resolveBackendUrl(doc.fileUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn btn-secondary btn-sm"
@@ -2119,7 +2119,7 @@ export default function AdminDashboard() {
                               </div>
                               {doc.fileUrl && (
                                 <a
-                                  href={doc.fileUrl}
+                                  href={resolveBackendUrl(doc.fileUrl)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="btn btn-secondary btn-sm"
@@ -2132,7 +2132,7 @@ export default function AdminDashboard() {
 
                             {isImage && doc.fileUrl && (
                               <img
-                                src={doc.fileUrl}
+                                src={resolveBackendUrl(doc.fileUrl)}
                                 alt={doc.title || 'Supporting document'}
                                 style={{ maxHeight: '180px', width: 'auto', objectFit: 'contain', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}
                               />

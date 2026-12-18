@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useBookmarks } from '../../context/BookmarkContext';
 import { useLanguage } from '../../context/LanguageContext';
-import api from '../../services/api';
+import api, { resolveBackendUrl } from '../../services/api';
 import HeritageCard from '../../components/common/HeritageCard';
 
 export default function UserDashboard() {
@@ -108,7 +108,7 @@ export default function UserDashboard() {
             }}
           >
             {user?.profileImage ? (
-              <img src={user.profileImage} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img src={resolveBackendUrl(user.profileImage)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             ) : (
               user?.fullName?.[0] || 'U'
             )}

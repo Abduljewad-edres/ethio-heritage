@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bookmark, MapPin, Eye, Volume2, ShieldCheck, ArrowRight, Camera } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useBookmarks } from '../../context/BookmarkContext';
+import { resolveBackendUrl } from '../../services/api';
 
 export default function HeritageCard({ record }) {
   const { localize, hasTranslation, t } = useLanguage();
@@ -25,7 +26,7 @@ export default function HeritageCard({ record }) {
       {/* Thumbnail Header */}
       <div style={{ position: 'relative', height: '220px', overflow: 'hidden', background: '#0a0d14' }}>
         <img
-          src={record.thumbnailUrl || fallbackImage}
+          src={resolveBackendUrl(record.thumbnailUrl) || fallbackImage}
           alt={title}
           style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
           onMouseOver={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}

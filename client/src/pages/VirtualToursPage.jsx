@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Eye, Compass, Info, Sparkles, MapPin, Layers, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import api from '../services/api';
+import api, { resolveBackendUrl } from '../services/api';
 import PanoramaViewer, { PANORAMA_SITES } from '../components/virtual/PanoramaViewer';
 
 export default function VirtualToursPage() {
@@ -55,7 +55,7 @@ export default function VirtualToursPage() {
   };
 
   const getTourImage = (tour) => {
-    return tour.thumbnailUrl || tour.imageUrl || tour.image;
+    return resolveBackendUrl(tour.thumbnailUrl || tour.imageUrl || tour.image);
   };
 
   return (

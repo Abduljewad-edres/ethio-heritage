@@ -7,10 +7,12 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "dev": "npm --prefix ethioheritage run dev",
-    "dev:frontend": "npm --prefix ethioheritage run dev",
+    "dev": "npm --prefix client run dev",
+    "dev:frontend": "npm --prefix client run dev",
     "dev:server": "npm --prefix server run dev",
-    "build": "npm --prefix server install && npm --prefix ethioheritage install --include=dev && npm --prefix ethioheritage run build",
+    "build": "npm --prefix server install && npm --prefix client install --include=dev && npm --prefix client run build",
+    "build:server": "npm --prefix server install",
+    "build:client": "npm --prefix client install --include=dev && npm --prefix client run build",
     "start": "npm --prefix server start",
     "seed": "npm --prefix server run seed"
   }

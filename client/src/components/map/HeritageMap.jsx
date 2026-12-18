@@ -5,6 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Compass, Eye, MapPin, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { resolveBackendUrl } from '../../services/api';
 
 // Fix Leaflet marker icons in React Vite bundler
 delete L.Icon.Default.prototype._getIconUrl;
@@ -145,7 +146,7 @@ export default function HeritageMap({ records = [], height = '560px' }) {
                   <div style={{ width: '220px', padding: '0.25rem' }}>
                     {record.thumbnailUrl && (
                       <img
-                        src={record.thumbnailUrl}
+                        src={resolveBackendUrl(record.thumbnailUrl)}
                         alt={title}
                         style={{ width: '100%', height: '110px', objectFit: 'cover', borderRadius: '6px', marginBottom: '0.5rem' }}
                       />

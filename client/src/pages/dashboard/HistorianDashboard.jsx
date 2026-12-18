@@ -16,7 +16,7 @@ import {
   Info,
   ExternalLink,
 } from 'lucide-react';
-import api from '../../services/api';
+import api, { resolveBackendUrl } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -354,7 +354,7 @@ export default function HistorianDashboard() {
                     <div style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-start', flex: 1, minWidth: 'min(100%, 260px)' }}>
                       {c.submittedContent?.thumbnailUrl && (
                         <img
-                          src={c.submittedContent.thumbnailUrl}
+                          src={resolveBackendUrl(c.submittedContent.thumbnailUrl)}
                           alt={title}
                           style={{
                             width: '84px',

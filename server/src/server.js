@@ -22,10 +22,27 @@ const PORT = process.env.PORT || 5000;
 // Connect to MongoDB
 connectDB();
 
-// CORS setup
+// CORS setup supporting separate frontend & backend deployments
+const rawClientUrls = (process.env.CLIENT_URL || '').trim();
+const allowedOrigins =
+  rawClientUrls && rawClientUrls !== '*'
+    ? rawClientUrls.split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean)
+    : [];
+
 app.use(
   cors({
-    origin: '*',
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.length === 0) {
+        return callback(null, true);
+      }
+      if (
+        allowedOrigins.includes(origin) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );
@@ -57,8 +74,8 @@ app.use('/uploads', express.static(uploadsPath));
 // API base router
 app.use('/api/v1', apiRoutes);
 
-// Serve built React frontend when available (single-service production deployment on Render)
-const frontendDistPath = path.resolve(__dirname, '../../ethioheritage/dist');
+// Serve built React frontend if present locally (optional single-service mode)
+const frontendDistPath = path.resolve(__dirname, '../../client/dist');
 const frontendIndexPath = path.join(frontendDistPath, 'index.html');
 
 if (fs.existsSync(frontendIndexPath)) {
