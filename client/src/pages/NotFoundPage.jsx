@@ -1,16 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import BrandLogo from '../components/common/BrandLogo';
 
 export default function NotFoundPage() {
   const { t } = useLanguage();
 
   return (
     <div className="container animate-fade-in" style={{ minHeight: '65vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '4rem 1rem' }}>
-      <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(245, 158, 11, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold-primary)', marginBottom: '1.5rem' }}>
-        <Compass size={36} />
-      </div>
+      <BrandLogo size={68} style={{ marginBottom: '1.5rem' }} />
       <h1 className="font-display" style={{ fontSize: '3rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>
         404
       </h1>

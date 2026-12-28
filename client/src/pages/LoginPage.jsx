@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Compass, Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
+import { Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import BrandLogo from '../components/common/BrandLogo';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -42,9 +43,7 @@ export default function LoginPage() {
       <div className="card-glass responsive-card-pad" style={{ width: '100%', maxWidth: '460px' }}>
         {/* Brand Header */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg, #f59e0b, #b45309)', margin: '0 auto 1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Compass size={28} color="#111827" />
-          </div>
+          <BrandLogo size={56} style={{ margin: '0 auto 1rem' }} />
           <h1 className="font-display" style={{ fontSize: '1.75rem', fontWeight: 800, color: '#fff', marginBottom: '0.35rem' }}>
             Welcome Back
           </h1>

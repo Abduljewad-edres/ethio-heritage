@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Building2, ShieldCheck, Mail, Globe, MapPin, CheckCircle2 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import BrandLogo from '../../components/common/BrandLogo';
 
 export default function InstitutionDashboard() {
   const { user } = useAuth();
@@ -27,16 +28,19 @@ export default function InstitutionDashboard() {
 
   return (
     <div className="container animate-fade-in" style={{ paddingTop: '2.5rem', paddingBottom: '6rem' }}>
-      <div className="card-glass" style={{ padding: '2rem', marginBottom: '2rem' }}>
-        <div className="badge badge-gold" style={{ marginBottom: '0.5rem' }}>
-          Cultural Institution Portal (SRS 11.4)
+      <div className="card-glass" style={{ padding: '2rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1.15rem', flexWrap: 'wrap' }}>
+        <BrandLogo size={50} />
+        <div>
+          <div className="badge badge-gold" style={{ marginBottom: '0.5rem' }}>
+            Cultural Institution Portal (SRS 11.4)
+          </div>
+          <h1 className="font-display" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fff', marginBottom: '0.35rem' }}>
+            {institution?.institutionName || 'National Museum of Ethiopia'}
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            Authorized Institutional Representative: <strong>{user?.fullName}</strong>
+          </p>
         </div>
-        <h1 className="font-display" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fff', marginBottom: '0.35rem' }}>
-          {institution?.institutionName || 'National Museum of Ethiopia'}
-        </h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          Authorized Institutional Representative: <strong>{user?.fullName}</strong>
-        </p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>

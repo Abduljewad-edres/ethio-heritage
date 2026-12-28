@@ -35,6 +35,7 @@ import AdminStoriesManager from './admin/AdminStoriesManager';
 import AdminQuizzesManager from './admin/AdminQuizzesManager';
 import AdminAboutManager from './admin/AdminAboutManager';
 import AdminContactManager from './admin/AdminContactManager';
+import BrandLogo from '../../components/common/BrandLogo';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -342,16 +343,19 @@ export default function AdminDashboard() {
     <div className="container animate-fade-in" style={{ paddingTop: '2.5rem', paddingBottom: '6rem' }}>
       {/* Admin Top Header */}
       <div className="card-glass" style={{ padding: '2rem', marginBottom: '2rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem' }}>
-        <div>
-          <div className="badge badge-gold" style={{ marginBottom: '0.4rem' }}>
-            System Administration & Archival Authority (SRS 11.5)
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem', flexWrap: 'wrap' }}>
+          <BrandLogo size={52} />
+          <div>
+            <div className="badge badge-gold" style={{ marginBottom: '0.4rem' }}>
+              System Administration & Archival Authority (SRS 11.5)
+            </div>
+            <h1 className="font-display" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fff' }}>
+              Executive Administration Panel
+            </h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+              Auditor Account: <strong>{user?.fullName}</strong> ({user?.email})
+            </p>
           </div>
-          <h1 className="font-display" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fff' }}>
-            Executive Administration Panel
-          </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Auditor Account: <strong>{user?.fullName}</strong> ({user?.email})
-          </p>
         </div>
 
         <button onClick={fetchAdminData} className="btn btn-secondary btn-sm">

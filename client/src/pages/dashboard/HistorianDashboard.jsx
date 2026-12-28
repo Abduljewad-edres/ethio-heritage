@@ -19,6 +19,7 @@ import {
 import api, { resolveBackendUrl } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import BrandLogo from '../../components/common/BrandLogo';
 
 export default function HistorianDashboard() {
   const { user } = useAuth();
@@ -280,16 +281,19 @@ export default function HistorianDashboard() {
           borderLeft: '4px solid var(--gold-primary)',
         }}
       >
-        <div>
-          <div className="badge badge-gold" style={{ marginBottom: '0.4rem' }}>
-            Verified Historian Portal (FR-03, FR-13, FR-14)
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem', flexWrap: 'wrap' }}>
+          <BrandLogo size={50} />
+          <div>
+            <div className="badge badge-gold" style={{ marginBottom: '0.4rem' }}>
+              Verified Historian Portal (FR-03, FR-13, FR-14)
+            </div>
+            <h1 className="font-display" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fff' }}>
+              Welcome, {user?.fullName}
+            </h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+              Document and preserve authentic Ethiopian heritage with multi-photo archival galleries, detailed architectural records, and precise geographic coordinates.
+            </p>
           </div>
-          <h1 className="font-display" style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fff' }}>
-            Welcome, {user?.fullName}
-          </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Document and preserve authentic Ethiopian heritage with multi-photo archival galleries, detailed architectural records, and precise geographic coordinates.
-          </p>
         </div>
 
         <button

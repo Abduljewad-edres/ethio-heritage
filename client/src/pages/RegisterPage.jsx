@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Compass,
   Mail,
   Lock,
   User,
@@ -24,6 +23,7 @@ import {
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import BrandLogo from '../components/common/BrandLogo';
 
 const DOC_TYPES = [
   { value: 'education', label: 'Education Degree / Diploma' },
@@ -329,9 +329,7 @@ export default function RegisterPage() {
       <div className="card-glass responsive-card-pad" style={{ width: '100%', maxWidth: '680px' }}>
         {/* Brand Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg, #f59e0b, #b45309)', margin: '0 auto 1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Compass size={28} color="#111827" />
-          </div>
+          <BrandLogo size={56} style={{ margin: '0 auto 1rem' }} />
           <h1 className="font-display" style={{ fontSize: 'clamp(1.45rem, 3.5vw, 1.85rem)', fontWeight: 800, color: '#fff', marginBottom: '0.35rem' }}>
             Join Heritage360 — Full Registration Application
           </h1>

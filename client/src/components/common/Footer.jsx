@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, Heart, Globe, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   const { t } = useLanguage();
@@ -13,9 +14,7 @@ export default function Footer() {
           {/* Column 1: Brand & Purpose */}
           <div style={{ maxWidth: '340px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1rem' }}>
-              <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'linear-gradient(135deg, #f59e0b, #b45309)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Compass size={20} color="#111827" />
-              </div>
+              <BrandLogo size={38} />
               <span style={{ fontSize: '1.25rem', fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>
                 HERITAGE<span style={{ color: 'var(--gold-primary)' }}>360</span>
               </span>

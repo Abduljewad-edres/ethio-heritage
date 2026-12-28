@@ -19,6 +19,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useBookmarks } from '../../context/BookmarkContext';
 import { resolveBackendUrl } from '../../services/api';
+import BrandLogo from './BrandLogo';
 
 export default function Navbar() {
   const { language, changeLanguage, t } = useLanguage();
@@ -69,9 +70,7 @@ export default function Navbar() {
       <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '72px', gap: '0.5rem' }}>
         {/* Brand Logo */}
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
-          <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'linear-gradient(135deg, #f59e0b, #b45309)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 15px rgba(245, 158, 11, 0.4)', flexShrink: 0 }}>
-            <Compass size={22} color="#111827" />
-          </div>
+          <BrandLogo size={42} />
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 'clamp(1.05rem, 2.5vw, 1.35rem)', fontWeight: 800, fontFamily: 'var(--font-display)', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.25rem', whiteSpace: 'nowrap' }}>
               <span style={{ color: '#fff' }}>HERITAGE</span>

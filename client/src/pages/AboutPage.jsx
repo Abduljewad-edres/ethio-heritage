@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Compass, ShieldCheck, Globe, Users, Sparkles, Award } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import api from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
+import BrandLogo from '../components/common/BrandLogo';
 
 export default function AboutPage() {
   const { language, t } = useLanguage();
@@ -88,9 +89,7 @@ export default function AboutPage() {
     <div className="container animate-fade-in" style={{ paddingTop: '3rem', paddingBottom: '6rem', maxWidth: '880px' }}>
       {/* Brand Header */}
       <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-        <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: 'linear-gradient(135deg, #f59e0b, #b45309)', margin: '0 auto 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Compass size={32} color="#111827" />
-        </div>
+        <BrandLogo size={64} style={{ margin: '0 auto 1.25rem' }} />
         <div className="badge badge-gold" style={{ marginBottom: '0.6rem' }}>
           Digital Cultural Heritage Ecosystem
         </div>

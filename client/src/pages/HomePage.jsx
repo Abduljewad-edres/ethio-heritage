@@ -27,6 +27,7 @@ import api from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import HeritageCard from '../components/common/HeritageCard';
 import PanoramaViewer from '../components/virtual/PanoramaViewer';
+import BrandLogo from '../components/common/BrandLogo';
 
 export default function HomePage() {
   const { t, localize } = useLanguage();
@@ -182,6 +183,11 @@ export default function HomePage() {
         <div className="hero-glow-bg" />
 
         <div className="container" style={{ maxWidth: '960px', zIndex: 2, position: 'relative' }}>
+          {/* Heritage360 Official Crest */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.15rem' }}>
+            <BrandLogo size={64} />
+          </div>
+
           {/* Tagline Badge */}
           <div
             style={{
