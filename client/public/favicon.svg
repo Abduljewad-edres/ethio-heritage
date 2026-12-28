@@ -1,44 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="h360-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1e2433" />
+    <linearGradient id="h360-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e2638" />
       <stop offset="100%" stop-color="#090b10" />
     </linearGradient>
-    <linearGradient id="h360-gold" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+    <linearGradient id="h360-gold" x1="14" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#fef3c7" />
       <stop offset="45%" stop-color="#f59e0b" />
       <stop offset="100%" stop-color="#b45309" />
     </linearGradient>
-    <linearGradient id="h360-tibeb" x1="10" y1="8" x2="54" y2="8" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#047857" />
-      <stop offset="50%" stop-color="#f59e0b" />
-      <stop offset="100%" stop-color="#b91c1c" />
-    </linearGradient>
+    <radialGradient id="h360-sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 25) rotate(90) scale(13)">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="h360-clip">
+      <circle cx="32" cy="32" r="27.5" />
+    </clipPath>
   </defs>
 
-  <!-- Medallion Frame -->
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#h360-bg)" stroke="url(#h360-gold)" stroke-width="2.5" />
+  <!-- Circular Medallion Background & Gold Rim -->
+  <circle cx="32" cy="32" r="29" fill="url(#h360-bg)" stroke="url(#h360-gold)" stroke-width="3" />
 
-  <!-- Subtle Ethiopian Tibeb Tri-Color Top Bar -->
-  <path d="M14 9.5 H50" stroke="url(#h360-tibeb)" stroke-width="2.5" stroke-linecap="round" opacity="0.9" />
+  <g clip-path="url(#h360-clip)">
+    <!-- Rising Golden Sun -->
+    <circle cx="32" cy="25" r="13" fill="url(#h360-sun)" />
 
-  <!-- 360° Orbital Discovery Ring & Cardinal Ticks -->
-  <circle cx="32" cy="33" r="19" stroke="url(#h360-gold)" stroke-width="1.6" stroke-dasharray="3.2 2.4" opacity="0.7" />
-  <circle cx="32" cy="14" r="1.8" fill="#34d399" />
-  <circle cx="51" cy="33" r="1.8" fill="#f59e0b" />
-  <circle cx="32" cy="52" r="1.8" fill="#ef4444" />
-  <circle cx="13" cy="33" r="1.8" fill="#f59e0b" />
+    <!-- Tilted 360° Orbital Panorama Sweep -->
+    <ellipse cx="32" cy="32" rx="23" ry="8.5" transform="rotate(-18 32 32)" stroke="url(#h360-gold)" stroke-width="1.6" stroke-dasharray="4 2.5" opacity="0.7" />
 
-  <!-- Lalibela Cruciform & Aksum Stele Crown Emblem -->
-  <path
-    d="M32 17 L35.5 22.5 H39 V26.5 H45 V29.5 L49.5 33 L45 36.5 V39.5 H39 V43.5 H35.5 L32 49 L28.5 43.5 H25 V39.5 H19 V36.5 L14.5 33 L19 29.5 V26.5 H25 V22.5 H28.5 Z"
-    fill="url(#h360-gold)"
-  />
-  <!-- Inner Cutout & Sacred Diamond Core -->
-  <path
-    d="M32 23.5 L34.5 27.5 H38.5 V30.5 L42.5 33 L38.5 35.5 V38.5 H34.5 L32 42.5 L29.5 38.5 H25.5 V35.5 L21.5 33 L25.5 30.5 V27.5 H29.5 Z"
-    fill="#0d0f14"
-  />
-  <path d="M32 27.5 L37.5 33 L32 38.5 L26.5 33 Z" fill="url(#h360-gold)" />
-  <circle cx="32" cy="33" r="2.1" fill="#0d0f14" />
+    <!-- Ancient Heritage Archway / Monumental Tower Silhouette -->
+    <path d="M27.5 41 L29 18.5 C29 15.8 35 15.8 35 18.5 L36.5 41 Z" fill="url(#h360-gold)" />
+    <rect x="29.8" y="23" width="4.4" height="1.5" rx="0.75" fill="#0d0f14" opacity="0.75" />
+    <rect x="29.4" y="28.5" width="5.2" height="1.5" rx="0.75" fill="#0d0f14" opacity="0.75" />
+    <rect x="29" y="34" width="6" height="1.5" rx="0.75" fill="#0d0f14" opacity="0.75" />
+    <rect x="24" y="40.5" width="16" height="3" rx="1" fill="url(#h360-gold)" />
+
+    <!-- Ethiopian Highlands Layered Terraces (Emerald, Gold, Terracotta) -->
+    <path d="M3 45 C14 39, 24 44, 34 42 C44 40, 52 42, 61 46 L61 62 L3 62 Z" fill="#047857" />
+    <path d="M3 49.5 C16 45, 29 50, 42 47 C51 45, 57 47, 61 50" stroke="#f59e0b" stroke-width="2" fill="none" />
+    <path d="M3 53 C18 49, 32 54, 46 51 C54 49, 58 51, 61 53.5 L61 62 L3 62 Z" fill="#b91c1c" />
+  </g>
 </svg>
