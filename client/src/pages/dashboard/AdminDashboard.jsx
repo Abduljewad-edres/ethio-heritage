@@ -28,6 +28,9 @@ import {
   HelpCircle,
   Mail,
   Phone,
+  Search,
+  Archive,
+  RotateCcw,
 } from 'lucide-react';
 import api, { resolveBackendUrl } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -40,8 +43,12 @@ import BrandLogo from '../../components/common/BrandLogo';
 export default function AdminDashboard() {
   const { user } = useAuth();
 
-  const [activeSection, setActiveSection] = useState('overview'); // 'overview' | 'contributions' | 'virtual_tours' | 'historians' | 'users' | 'reports' | 'audit'
+  const [activeSection, setActiveSection] = useState('overview'); // 'overview' | 'heritages' | 'contributions' | 'virtual_tours' | 'historians' | 'users' | 'reports' | 'audit'
   const [stats, setStats] = useState(null);
+  const [heritageRecords, setHeritageRecords] = useState([]);
+  const [heritageSearch, setHeritageSearch] = useState('');
+  const [heritageStatusFilter, setHeritageStatusFilter] = useState('all');
+  const [heritageBusyId, setHeritageBusyId] = useState(null);
   const [contributions, setContributions] = useState([]);
   const [historianApps, setHistorianApps] = useState([]);
   const [usersList, setUsersList] = useState([]);
@@ -87,8 +94,9 @@ export default function AdminDashboard() {
   const fetchAdminData = async () => {
     setLoading(true);
     try {
-      const [statsRes, contribRes, histRes, usersRes, repRes, auditRes, toursRes, storiesRes, quizzesRes, contactRes] = await Promise.all([
+      const [statsRes, heritageRes, contribRes, histRes, usersRes, repRes, auditRes, toursRes, storiesRes, quizzesRes, contactRes] = await Promise.all([
         api.get('/admin/analytics/overview').catch(() => ({ data: { stats: {} } })),
+        api.get('/heritage', { params: { limit: 100 } }).catch(() => ({ data: { records: [] } })),
         api.get('/contributions/admin').catch(() => ({ data: { contributions: [] } })),
         api.get('/historians/admin/applications').catch(() => ({ data: { applications: [] } })),
         api.get('/users/admin/users').catch(() => ({ data: { users: [] } })),
@@ -101,6 +109,7 @@ export default function AdminDashboard() {
       ]);
 
       if (statsRes.data?.stats) setStats(statsRes.data.stats);
+      if (heritageRes.data?.records) setHeritageRecords(heritageRes.data.records);
       if (contribRes.data?.contributions) setContributions(contribRes.data.contributions);
       if (histRes.data?.applications) setHistorianApps(histRes.data.applications);
       if (usersRes.data?.users) setUsersList(usersRes.data.users);
@@ -339,6 +348,46 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleDeleteHeritage = async (record) => {
+    const title = record.title?.en || record.slug || 'this heritage record';
+    if (
+      !window.confirm(
+        `Permanently delete "${title}"?\n\nThis will completely remove the heritage record from the archive and bookmarks. This action cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    const id = record._id || record.slug;
+    setHeritageBusyId(id);
+    try {
+      await api.delete(`/heritage/${id}?permanent=true`);
+      setHeritageRecords((prev) => prev.filter((item) => (item._id || item.slug) !== id));
+      fetchAdminData();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error deleting heritage record.');
+    } finally {
+      setHeritageBusyId(null);
+    }
+  };
+
+  const handleToggleHeritageArchive = async (record) => {
+    const id = record._id || record.slug;
+    const isArchived = record.publicationStatus === 'archived';
+    setHeritageBusyId(id);
+    try {
+      if (isArchived) {
+        await api.patch(`/heritage/${id}`, { publicationStatus: 'published' });
+      } else {
+        await api.delete(`/heritage/${id}?permanent=false`);
+      }
+      fetchAdminData();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error updating heritage status.');
+    } finally {
+      setHeritageBusyId(null);
+    }
+  };
+
   return (
     <div className="container animate-fade-in" style={{ paddingTop: '2.5rem', paddingBottom: '6rem' }}>
       {/* Admin Top Header */}
@@ -369,6 +418,7 @@ export default function AdminDashboard() {
           { id: 'overview', label: 'Platform Analytics', icon: Activity },
           { id: 'registrations', label: 'Registrations', icon: UserCheck, count: usersList.filter((u) => u.accountStatus === 'pending').length },
           { id: 'contributions', label: 'Review Queue', icon: FileCheck, count: contributions.filter((c) => c.submissionStatus === 'pending').length },
+          { id: 'heritages', label: 'Manage Heritages', icon: Layers, count: heritageRecords.length },
           { id: 'virtual_tours', label: '360° Tours', icon: Eye, count: virtualTours.length },
           { id: 'stories', label: 'Oral Stories', icon: BookOpen, count: storiesCount },
           { id: 'quizzes', label: 'Cultural Quizzes', icon: HelpCircle, count: quizzesCount },
@@ -527,6 +577,30 @@ export default function AdminDashboard() {
                   <div style={{ fontWeight: 600 }}>Manage 360° Tours</div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     {virtualTours.length} public VR sanctuaries
+                  </div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setActiveSection('heritages')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  padding: '1rem',
+                  background: 'var(--bg-deep)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-sm)',
+                  textAlign: 'left',
+                  color: 'var(--text-main)',
+                  cursor: 'pointer',
+                }}
+              >
+                <Layers size={20} color="#fb7185" />
+                <div>
+                  <div style={{ fontWeight: 600 }}>Manage & Delete Heritages</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    {heritageRecords.length} cataloged heritage sites
                   </div>
                 </div>
               </button>
@@ -950,6 +1024,204 @@ export default function AdminDashboard() {
                   </div>
                 );
               })
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Section: Heritage Archive Management & Deletion */}
+      {activeSection === 'heritages' && (() => {
+        const q = heritageSearch.trim().toLowerCase();
+        const filteredHeritages = heritageRecords.filter((rec) => {
+          const status = rec.publicationStatus || 'published';
+          if (heritageStatusFilter !== 'all' && status !== heritageStatusFilter) return false;
+          if (!q) return true;
+          return (
+            rec.title?.en?.toLowerCase().includes(q) ||
+            rec.title?.am?.toLowerCase().includes(q) ||
+            rec.title?.om?.toLowerCase().includes(q) ||
+            rec.location?.region?.toLowerCase().includes(q) ||
+            rec.categoryId?.name?.en?.toLowerCase().includes(q) ||
+            rec.slug?.toLowerCase().includes(q)
+          );
+        });
+
+        const publishedCount = heritageRecords.filter((r) => (r.publicationStatus || 'published') === 'published').length;
+        const archivedCount = heritageRecords.filter((r) => r.publicationStatus === 'archived').length;
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Layers size={20} color="var(--gold-primary)" />
+                  Heritage Archive Management ({heritageRecords.length})
+                </h3>
+                <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                  Inspect, archive, restore, or permanently delete any published or archived heritage record from the portal.
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                {[
+                  { id: 'all', label: `All (${heritageRecords.length})` },
+                  { id: 'published', label: `Published (${publishedCount})` },
+                  { id: 'archived', label: `Archived (${archivedCount})` },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setHeritageStatusFilter(f.id)}
+                    className={`btn btn-sm ${heritageStatusFilter === f.id ? 'btn-primary' : 'btn-secondary'}`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ position: 'relative', maxWidth: '460px', width: '100%' }}>
+              <Search
+                size={16}
+                color="var(--text-muted)"
+                style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+              />
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Search by heritage title, region, category, or slug..."
+                value={heritageSearch}
+                onChange={(e) => setHeritageSearch(e.target.value)}
+                style={{ paddingLeft: '2.45rem', width: '100%' }}
+              />
+            </div>
+
+            {filteredHeritages.length === 0 ? (
+              <div className="card-glass" style={{ padding: '3.5rem 2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                No heritage records match your current filter.
+              </div>
+            ) : (
+              <div className="grid-auto-cards">
+                {filteredHeritages.map((record) => {
+                  const id = record._id || record.slug;
+                  const status = record.publicationStatus || 'published';
+                  const isArchived = status === 'archived';
+                  const isBusy = heritageBusyId === id;
+                  const thumb = resolveBackendUrl(record.thumbnailUrl || record.images?.[0]);
+
+                  return (
+                    <div
+                      key={id}
+                      className="card-glass"
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        overflow: 'hidden',
+                        borderColor: isArchived ? 'rgba(245, 158, 11, 0.35)' : undefined,
+                      }}
+                    >
+                      <div style={{ height: '165px', position: 'relative', background: '#111827', overflow: 'hidden' }}>
+                        {thumb ? (
+                          <img
+                            src={thumb}
+                            alt={record.title?.en || 'Heritage'}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: isArchived ? 0.55 : 0.92 }}
+                          />
+                        ) : (
+                          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                            <Layers size={32} />
+                          </div>
+                        )}
+                        <div style={{ position: 'absolute', top: '0.75rem', right: '0.75rem', display: 'flex', gap: '0.4rem' }}>
+                          <span
+                            className={`badge ${
+                              status === 'published'
+                                ? 'badge-emerald'
+                                : status === 'archived'
+                                ? 'badge-gold'
+                                : 'badge-crimson'
+                            }`}
+                            style={{ textTransform: 'capitalize', backdropFilter: 'blur(6px)' }}
+                          >
+                            {status.replace('_', ' ')}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div style={{ padding: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.6rem', flex: 1 }}>
+                        <h4 style={{ fontSize: '1.02rem', fontWeight: 700, color: '#fff', lineHeight: 1.35 }}>
+                          {record.title?.en || 'Untitled Heritage'}
+                        </h4>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                          {record.location?.region && (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                              <MapPin size={13} color="var(--gold-primary)" /> {record.location.region}
+                            </span>
+                          )}
+                          {(record.categoryId?.name?.en || record.recordType) && (
+                            <span>• {record.categoryId?.name?.en || record.recordType.replace('_', ' ')}</span>
+                          )}
+                        </div>
+
+                        {record.summary?.en && (
+                          <p
+                            style={{
+                              fontSize: '0.82rem',
+                              color: 'var(--text-secondary)',
+                              lineHeight: 1.45,
+                              display: '-webkit-box',
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: 'vertical',
+                              overflow: 'hidden',
+                              margin: 0,
+                            }}
+                          >
+                            {record.summary.en}
+                          </p>
+                        )}
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid var(--border-subtle)' }}>
+                          <Link
+                            to={`/heritage/${record.slug || record._id}`}
+                            className="btn btn-secondary btn-sm"
+                            style={{ flex: '1 1 auto', justifyContent: 'center' }}
+                          >
+                            <ExternalLink size={14} /> View
+                          </Link>
+
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleToggleHeritageArchive(record)}
+                            className="btn btn-secondary btn-sm"
+                            style={{ flex: '1 1 auto', justifyContent: 'center' }}
+                            title={isArchived ? 'Restore to Public Archive' : 'Hide from Public (Archive)'}
+                          >
+                            {isArchived ? <RotateCcw size={14} /> : <Archive size={14} />}
+                            {isArchived ? 'Restore' : 'Archive'}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleDeleteHeritage(record)}
+                            className="btn btn-secondary btn-sm"
+                            style={{
+                              flex: '1 1 100%',
+                              justifyContent: 'center',
+                              color: '#f87171',
+                              borderColor: 'rgba(248, 113, 113, 0.35)',
+                              background: 'rgba(239, 68, 68, 0.08)',
+                            }}
+                          >
+                            <Trash2 size={14} /> {isBusy ? 'Processing...' : 'Delete Permanently'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         );

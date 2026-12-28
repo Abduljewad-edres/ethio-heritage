@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { HeritageRecord } from '../models/HeritageRecord.js';
 import { Category } from '../models/Category.js';
 import { Region } from '../models/Region.js';
+import { Bookmark } from '../models/Bookmark.js';
 import { logAudit } from '../utils/auditLogger.js';
 import { mockHeritageRecords, saveMockStore } from '../utils/mockStore.js';
 
@@ -23,6 +24,11 @@ export const getHeritageRecords = async (req, res) => {
 
     if (mongoose.connection.readyState !== 1) {
       let filtered = [...mockHeritageRecords];
+      if (!req.user || req.user.role === 'user') {
+        filtered = filtered.filter((r) => (r.publicationStatus || 'published') === 'published');
+      } else if (status) {
+        filtered = filtered.filter((r) => (r.publicationStatus || 'published') === status);
+      }
       if (featured !== undefined) {
         filtered = filtered.filter((r) => r.featured === (featured === 'true' || featured === true));
       }
@@ -416,7 +422,30 @@ export const createHeritageRecord = async (req, res) => {
 export const updateHeritageRecord = async (req, res) => {
   try {
     const { id } = req.params;
-    const record = await HeritageRecord.findById(id);
+
+    if (mongoose.connection.readyState !== 1) {
+      const mockIdx = mockHeritageRecords.findIndex(
+        (r) => r._id?.toString() === id || r.slug === id
+      );
+      if (mockIdx === -1) {
+        return res.status(404).json({ success: false, message: 'Heritage record not found.' });
+      }
+      const existing = mockHeritageRecords[mockIdx];
+      if (req.user.role !== 'admin' && existing.contributorId?.toString() !== req.user._id?.toString()) {
+        return res.status(403).json({ success: false, message: 'You are not authorized to edit this record.' });
+      }
+      Object.assign(existing, req.body);
+      if (req.user.role !== 'admin') {
+        delete existing.featured;
+        existing.publicationStatus = 'pending_review';
+      }
+      saveMockStore();
+      return res.json({ success: true, message: 'Record updated.', record: existing });
+    }
+
+    const record = mongoose.Types.ObjectId.isValid(id)
+      ? await HeritageRecord.findById(id)
+      : await HeritageRecord.findOne({ slug: id });
 
     if (!record) {
       return res.status(404).json({ success: false, message: 'Heritage record not found.' });
@@ -439,7 +468,7 @@ export const updateHeritageRecord = async (req, res) => {
     await record.save();
 
     const mockIdx = mockHeritageRecords.findIndex(
-      (r) => r._id?.toString() === id || r.slug === record.slug
+      (r) => r._id?.toString() === record._id.toString() || r.slug === record.slug
     );
     if (mockIdx !== -1) {
       mockHeritageRecords[mockIdx] = record.toObject ? record.toObject() : record;
@@ -465,17 +494,60 @@ export const updateHeritageRecord = async (req, res) => {
 export const deleteHeritageRecord = async (req, res) => {
   try {
     const { id } = req.params;
-    const record = await HeritageRecord.findById(id);
+    const { permanent = false } = req.query;
+    const isPermanent = permanent === 'true' || permanent === true;
+
+    if (mongoose.connection.readyState !== 1) {
+      const mockIdx = mockHeritageRecords.findIndex(
+        (r) => r._id?.toString() === id || r.slug === id
+      );
+      if (mockIdx === -1) {
+        return res.status(404).json({ success: false, message: 'Heritage record not found.' });
+      }
+      if (isPermanent) {
+        mockHeritageRecords.splice(mockIdx, 1);
+        saveMockStore();
+        return res.json({ success: true, message: 'Heritage record permanently deleted.' });
+      }
+      mockHeritageRecords[mockIdx].publicationStatus = 'archived';
+      saveMockStore();
+      return res.json({ success: true, message: 'Heritage record archived.' });
+    }
+
+    const record = mongoose.Types.ObjectId.isValid(id)
+      ? await HeritageRecord.findById(id)
+      : await HeritageRecord.findOne({ slug: id });
 
     if (!record) {
+      const mockIdx = mockHeritageRecords.findIndex(
+        (r) => r._id?.toString() === id || r.slug === id
+      );
+      if (mockIdx !== -1) {
+        if (isPermanent) {
+          mockHeritageRecords.splice(mockIdx, 1);
+          saveMockStore();
+          return res.json({ success: true, message: 'Heritage record permanently deleted.' });
+        }
+        mockHeritageRecords[mockIdx].publicationStatus = 'archived';
+        saveMockStore();
+        return res.json({ success: true, message: 'Heritage record archived.' });
+      }
       return res.status(404).json({ success: false, message: 'Heritage record not found.' });
     }
 
-    // BR-11: Important published records should normally be archived rather than permanently deleted.
-    const { permanent = false } = req.query;
+    // BR-11: Important published records can be archived or permanently deleted by admin.
+    if (isPermanent) {
+      await HeritageRecord.findByIdAndDelete(record._id);
+      await Bookmark.deleteMany({ heritageRecordId: record._id });
 
-    if (permanent === 'true') {
-      await HeritageRecord.findByIdAndDelete(id);
+      const mockIdx = mockHeritageRecords.findIndex(
+        (r) => r._id?.toString() === record._id.toString() || r.slug === record.slug
+      );
+      if (mockIdx !== -1) {
+        mockHeritageRecords.splice(mockIdx, 1);
+        saveMockStore();
+      }
+
       await logAudit({
         req,
         actorId: req.user._id,
@@ -484,18 +556,19 @@ export const deleteHeritageRecord = async (req, res) => {
         targetId: record._id,
         previousValues: { title: record.title?.en, slug: record.slug },
       });
-      return res.json({ success: true, message: 'Record permanently deleted.' });
+      return res.json({ success: true, message: 'Heritage record permanently deleted.' });
     } else {
       record.publicationStatus = 'archived';
       await record.save();
 
-    const mockIdx = mockHeritageRecords.findIndex(
-      (r) => r._id?.toString() === id || r.slug === record.slug
-    );
-    if (mockIdx !== -1) {
-      mockHeritageRecords[mockIdx] = record.toObject ? record.toObject() : record;
-      saveMockStore();
-    }
+      const mockIdx = mockHeritageRecords.findIndex(
+        (r) => r._id?.toString() === record._id.toString() || r.slug === record.slug
+      );
+      if (mockIdx !== -1) {
+        mockHeritageRecords[mockIdx] = record.toObject ? record.toObject() : record;
+        saveMockStore();
+      }
+
       await logAudit({
         req,
         actorId: req.user._id,
@@ -503,7 +576,7 @@ export const deleteHeritageRecord = async (req, res) => {
         targetCollection: 'heritageRecords',
         targetId: record._id,
       });
-      return res.json({ success: true, message: 'Record archived.' });
+      return res.json({ success: true, message: 'Heritage record archived.' });
     }
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
