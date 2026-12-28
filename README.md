@@ -30,10 +30,10 @@ npm run dev
 
 | Role | Email | Password | Key Permissions & Features |
 | :--- | :--- | :--- | :--- |
-| **👑 Admin** | `admin@heritage360.et` | `Admin@123` | Full administrative control, contribution peer review & publication, historian verification, user status/role management, complaints resolution, system audit logs. |
-| **📜 Historian** | `historian@heritage360.et` | `Historian@123` | Author & submit cultural heritage records with citations, view review status and curator feedback, manage submissions. |
-| **🏛️ Institution** | `institution@heritage360.et` | `Institution@123` | Institutional profile, expedited publishing privileges, official cultural archives. |
-| **👤 Member** | `user@heritage360.et` | `User@123` | Bookmarks collection, educational quizzes & scoring, report content inaccuracies, submit oral history stories. |
+| **👑 Admin** |  |  | Full administrative control, contribution peer review & publication, historian verification, user status/role management, complaints resolution, system audit logs. |
+| **📜 Historian** |  |  | Author & submit cultural heritage records with citations, view review status and curator feedback, manage submissions. |
+| **🏛️ Institution** |  | | Institutional profile, expedited publishing privileges, official cultural archives. |
+| **👤 Member** |  || Bookmarks collection, educational quizzes & scoring, report content inaccuracies, submit oral history stories. |
 
 *(Note: On the login screen, convenient 1-Click quick fill buttons are available to sign in immediately as any of the four demo personas!)*
 
